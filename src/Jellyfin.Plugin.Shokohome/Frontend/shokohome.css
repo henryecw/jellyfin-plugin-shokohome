@@ -165,6 +165,17 @@
   align-items: center;
 }
 
+.shokohome-hero .shokohome-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+  min-height: 44px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
 .shokohome-hero-btn {
   display: inline-flex;
   align-items: center;
@@ -841,65 +852,6 @@
   background-repeat: no-repeat;
 }
 
-.shokohome-season-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
-.shokohome-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: var(--sh-surface);
-  color: var(--sh-text);
-  font-size: 0.84rem;
-  font-weight: 650;
-  cursor: pointer;
-  transition: background 0.16s ease, border-color 0.16s ease;
-}
-
-.shokohome-chip:hover {
-  background: var(--sh-surface-2);
-}
-
-.shokohome-chip.is-active {
-  background: var(--sh-accent);
-  border-color: transparent;
-  color: #0b0a1a;
-}
-
-.shokohome-chip-count {
-  font-size: 0.74rem;
-  opacity: 0.75;
-  font-weight: 600;
-}
-
-.shokohome-season-summary {
-  color: var(--sh-muted);
-  font-size: 0.86rem;
-  font-weight: 600;
-  margin-bottom: 14px;
-}
-
-.shokohome-season-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 18px 16px;
-  overflow: visible;
-  padding: 0;
-  margin: 0;
-  scroll-snap-type: none;
-}
-
-.shokohome-season-grid .shokohome-card {
-  width: 100%;
-}
-
 .shokohome-segmented {
   display: inline-flex;
   padding: 4px;
@@ -912,11 +864,14 @@
   border: none;
   background: transparent;
   color: var(--sh-muted);
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   font-weight: 650;
-  padding: 7px 16px;
+  line-height: 1.2;
+  padding: 8px 18px;
   border-radius: 999px;
   cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease;
 }
 
 .shokohome-segment:hover {
@@ -928,61 +883,126 @@
   color: #0b0a1a;
 }
 
-.shokohome-schedule-nav {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+/* ------------------------------------------------------------ schedule view */
+
+.shokohome-schedule-controls {
+  margin-bottom: 22px;
 }
 
-.shokohome-schedule-controls .shokohome-link {
+.shokohome-schedule-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.shokohome-schedule-tabs {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.shokohome-schedule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
   margin-left: auto;
 }
 
+.shokohome-schedule-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--sh-surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.shokohome-schedule-nav .shokohome-icon-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: transparent;
+}
+
+.shokohome-schedule-nav .shokohome-icon-btn:hover {
+  background: var(--sh-surface-3);
+}
+
+.shokohome-schedule-today {
+  padding: 6px 14px;
+  font-size: 0.84rem;
+  color: #e6eaf5;
+  white-space: nowrap;
+}
+
+.shokohome-schedule-today:hover {
+  background: var(--sh-surface-3);
+}
+
+.shokohome-schedule-seasons {
+  white-space: nowrap;
+  padding: 8px 4px;
+}
+
+.shokohome-schedule-body {
+  margin-top: 4px;
+}
+
 .shokohome-day {
-  margin-bottom: 22px;
+  margin-bottom: 28px;
 }
 
 .shokohome-day-title {
   margin: 0 0 10px;
-  font-size: 1rem;
+  padding-bottom: 8px;
+  font-size: 0.98rem;
   font-weight: 700;
   color: #fff;
   letter-spacing: 0.01em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .shokohome-day.is-today .shokohome-day-title {
   color: var(--sh-accent);
+  border-bottom-color: rgba(143, 123, 255, 0.35);
 }
 
 .shokohome-schedule-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 8px 12px;
+  gap: 16px;
+  padding: 10px 14px;
   margin-bottom: 8px;
   border-radius: 12px;
   background: var(--sh-surface);
+  border: 1px solid rgba(255, 255, 255, 0.04);
   cursor: pointer;
-  transition: background 0.16s ease;
+  transition: background 0.16s ease, border-color 0.16s ease;
 }
 
 .shokohome-schedule-row:hover {
   background: var(--sh-surface-2);
+  border-color: rgba(255, 255, 255, 0.09);
 }
 
 .shokohome-schedule-time {
-  flex: 0 0 74px;
+  flex: 0 0 84px;
   font-size: 0.86rem;
   font-weight: 700;
   color: #dfe4f1;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .shokohome-schedule-thumb {
   position: relative;
-  flex: 0 0 52px;
-  width: 52px;
-  height: 72px;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 66px;
   border-radius: 8px;
   overflow: hidden;
   background: linear-gradient(135deg, #1c2238, #2c1d42);
@@ -996,21 +1016,25 @@
 }
 
 .shokohome-schedule-thumb .shokohome-fallback {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
 .shokohome-schedule-info {
   min-width: 0;
   flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .shokohome-schedule-title {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  font-size: 0.94rem;
+  gap: 2px 10px;
+  font-size: 0.95rem;
   font-weight: 650;
+  line-height: 1.35;
   color: #fff;
 }
 
@@ -1018,19 +1042,20 @@
   font-size: 0.78rem;
   color: var(--sh-muted);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .shokohome-schedule-sub {
-  margin-top: 2px;
   color: var(--sh-muted);
   font-size: 0.8rem;
+  line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .shokohome-schedule-badges {
-  margin-top: 6px;
+  margin-top: 4px;
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -1228,20 +1253,33 @@
     margin-top: 24px;
   }
 
+  .shokohome-schedule-toolbar {
+    align-items: stretch;
+  }
+
+  .shokohome-schedule-actions {
+    margin-left: 0;
+    justify-content: space-between;
+  }
+
   .shokohome-schedule-row {
     gap: 10px;
-    padding: 8px;
+    padding: 8px 10px;
   }
 
   .shokohome-schedule-time {
-    flex-basis: 56px;
-    font-size: 0.8rem;
+    flex-basis: 70px;
+    font-size: 0.78rem;
   }
 
   .shokohome-schedule-thumb {
-    flex-basis: 44px;
-    width: 44px;
-    height: 62px;
+    flex-basis: 42px;
+    width: 42px;
+    height: 58px;
+  }
+
+  .shokohome-segment {
+    padding: 8px 14px;
   }
 
   .shokohome-view-controls {

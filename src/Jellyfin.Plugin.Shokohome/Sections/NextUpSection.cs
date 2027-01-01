@@ -31,6 +31,12 @@ public sealed class NextUpSection : SectionProviderBase
 
     public override int DefaultLimit => 12;
 
+    /// <summary>
+    /// Optional section: Next Up entries are part of Continue Watching by default. This standalone
+    /// provider remains available for administrators who want a separate row.
+    /// </summary>
+    public override bool EnabledByDefault => false;
+
     public override IReadOnlyList<SectionOptionDefinition> Options => Definitions;
 
     public override Task<SectionResult> GetDataAsync(SectionRequest request, CancellationToken cancellationToken)

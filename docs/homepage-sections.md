@@ -27,16 +27,22 @@ Common behaviour:
 
 ## Continue Watching
 
-*Source:* Jellyfin library (`IsResumable`, video items, newest play activity first).
+*Source:* Jellyfin library: in-progress items (`IsResumable`), merged with Jellyfin's next-up
+result for followed series.
 
 | Option | Default | Effect |
 |---|---|---|
+| Include next episodes | on | Add the next episode of followed series (Jellyfin Next Up) to this list. When a series has an in-progress episode, that episode is shown instead of the next one. |
 | Hide completed items | on | Skip items marked played. |
 | Include movies | on | Include partially watched movies as well as episodes. |
 | Anime only | on | Hide non-anime media (classification rules apply). |
 
-Cards show episode label (S1 E5), episode title, progress bar and a **Resume** overlay with the
-saved position. Empty on new servers. Never needs Shoko.
+One entry per series. Entries are interleaved by recency: in-progress items sort by when the user
+last watched them, next-episode entries by when the episode was added to the library — so a newly
+added episode of a followed series rises above older watch activity. Next-episode entries carry a
+**Next up** badge and a Play overlay; in-progress cards show the episode label, episode title,
+progress bar and a **Resume** overlay with the saved position. Virtual placeholder items (no file)
+are never included. Never needs Shoko.
 
 ## Currently Airing
 
@@ -103,7 +109,7 @@ Works without Shoko.
 
 Poster cards. Works without Shoko.
 
-## Next Up
+## Next Up (optional, off by default)
 
 *Source:* Jellyfin's own next-up computation (`ITVSeriesManager.GetNextUp`), scoped to the
 included libraries.
@@ -112,7 +118,18 @@ included libraries.
 |---|---|---|
 | Anime only | on | Hide non-anime series. |
 
-Preserves the familiar Jellyfin "next episode of what I'm watching" row. Works without Shoko.
+Next episodes are part of **Continue Watching** by default. This standalone provider remains
+available for administrators who want a separate "Next Up" row; enable it in the section list.
+Virtual placeholder items are excluded. Works without Shoko.
+
+## Hero
+
+The featured banner at the top. Sources are chosen in the admin settings (see
+[admin-configuration.md](admin-configuration.md)): Auto, Latest aired seasons, Top rated,
+Recently added or Random, with a pool size of 1–10 and an optional rotation. Artwork comes from the
+item's backdrop, falling back to its primary image. The Watch/Resume button targets the user's
+resumable episode for that series, else its next episode, else it is hidden and only the details
+button remains.
 
 ## Discover Anime (disabled by default)
 

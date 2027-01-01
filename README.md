@@ -7,7 +7,7 @@ charts, watch progress and optional [Shoko](https://shokoanime.com/) integration
 Shokohome is server-administered: the administrator defines the layout once and every user gets
 it. There is nothing to configure per user.
 
-> **Status:** v0.1.1 — first release plus bug fixes from live Jellyfin/Shoko testing. See [Known limitations](#known-limitations) and the
+> **Status:** v0.2.0 — hero customisation, merged Continue Watching, UI polish. See [Known limitations](#known-limitations) and the
 > [compatibility matrix](#compatibility).
 
 ---
@@ -16,25 +16,31 @@ it. There is nothing to configure per user.
 
 - **Homepage takeover** for the Jellyfin web client (Modern and Legacy UI of Jellyfin 12.x),
   with an instant administrator kill switch that restores the stock homepage.
-- **Optional featured hero** with backdrop artwork, synopsis, metadata, Watch/Resume and More
-  information buttons. Can rotate between up to three featured anime.
+- **Customisable featured hero** with backdrop artwork, synopsis, metadata, Watch/Resume and
+  More information buttons. The administrator picks the source (auto: continue watching then top
+  rated; latest aired seasons; top rated; recently added; random) and a pool of 1–10, and can
+  rotate through the pool.
 - **Eight built-in homepage sections**, each enable/disable-able, reorderable, renameable,
   with per-section limits, display modes and options:
-  - **Continue Watching** — the authenticated user's in-progress anime with progress bars and
-    native resume.
+  - **Continue Watching** — one merged list: the authenticated user's in-progress anime (progress
+    bars, native resume) and the next episode of series they follow, deduplicated per series and
+    interleaved by recency (last watched for in-progress items, date added for next episodes).
   - **Currently Airing** — the current season from Shoko, with next episode and countdowns when
     a reliable time exists; library-only by default, optional external discovery entries.
+  - **Next Episodes** — upcoming episodes of anime in the user's library.
   - **Next Episodes** — upcoming episodes of anime in the user's library.
   - **Returning Series** — sequels and continuing series airing now or next season, using
     Shoko/AniDB start seasons and relations.
   - **Recently Added Episodes** and **Recently Added Anime** (series/movies toggles).
-  - **Next Up** — Jellyfin's own next-episode calculation, optionally anime-only.
+  - **Next Up** — Jellyfin's own next-episode calculation, optionally anime-only. Off by default
+    now that next episodes are merged into Continue Watching; still available as its own row.
   - **Discover Anime** (optional, off by default) — random, unwatched, top-rated or recently
     watched anime, optionally filtered by genre or studio. No external recommendation service.
-- **Seasonal Anime view** — season and year selectors, season chips, poster grid with synopsis,
-  studios, tags, episode count, airing status, next airing and library availability.
-- **Anime Schedule view** — day, week and upcoming agenda views, local time zone, date-only vs
-  timed entries, delayed/estimated badges, library availability.
+- **Seasonal Anime view** — year and season selectors, poster grid with synopsis, studios, tags,
+  episode count, airing status, next airing and library availability.
+- **Anime Schedule view** — day, week and upcoming agenda views in an aligned toolbar, local time
+  zone, date-only vs timed entries, titles/posters for external entries, delayed/estimated
+  badges, library availability.
 - **Administrator configuration page** in the Jellyfin dashboard: drag-and-drop *or* arrow
   reordering (never drag-only), section schema-driven options, Shoko connection test, library
   selection, anime identification rules, cache controls, reset to defaults.
@@ -72,10 +78,10 @@ Tested for v0.1.0.0 (each line: plugin built against that line's `Jellyfin.Contr
 | 12.3.0 | ✅ container smoke test, 66/66 |
 | 12.4.0 | ✅ container smoke test, 66/66 for the 12.4 build **and** for the published `shokohome_0.1.0.0.zip` release asset |
 
-For **0.1.1.0** the container smoke test (69 checks) was re-run on Jellyfin 12.0.0 and 12.4.0 and
-the seeded-library integration test (10 checks) passed on both; the bug fixes since 0.1.0.0 are
-the config page wrapper, library queries no longer excluding Series, and the Shoko airing
-request filters.
+For **0.2.0.0** the container smoke test and the seeded-library integration test are re-run on
+Jellyfin 12.0.0 and 12.4.0 (and the published release asset on 12.4.0); see the changelog for the
+0.1.1/0.2.0 changes (config page wrapper, series no longer excluded from library queries, Shoko
+airing filters, virtual-item filtering, merged Continue Watching, custom hero).
 
 The release binary is the `net10.0` build against 12.0.0 packages with `targetAbi` 12.0.0.0.
 The Compatibility workflow repeats the per-line build and container smoke test for every pull

@@ -180,6 +180,10 @@ public sealed class AdminConfigDto
 
     public bool HeroRotate { get; set; }
 
+    public string HeroSource { get; set; } = "auto";
+
+    public int HeroLimit { get; set; } = 3;
+
     public IReadOnlyList<Guid> IncludedLibraries { get; set; } = Array.Empty<Guid>();
 
     public IReadOnlyList<SectionConfigDto> Sections { get; set; } = Array.Empty<SectionConfigDto>();

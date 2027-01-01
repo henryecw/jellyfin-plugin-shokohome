@@ -9,6 +9,9 @@ public static class ConfigurationValidator
     public const int MinLimit = 1;
     public const int MaxLimit = 50;
 
+    /// <summary>Allowed hero sources; the first entry is the default.</summary>
+    public static readonly string[] HeroSources = { "auto", "latest-aired", "top-rated", "recently-added", "random" };
+
     /// <summary>
     /// Applies ordered migrations and returns the normalised configuration.
     /// </summary>
@@ -62,6 +65,9 @@ public static class ConfigurationValidator
 
         config.IncludedLibraries = config.IncludedLibraries.Distinct().ToList();
 
+        config.HeroSource = NormalizeHeroSource(config.HeroSource);
+        config.HeroLimit = Math.Clamp(config.HeroLimit, 1, 10);
+
         config.Shoko.Enabled = config.Shoko.Enabled;
         config.Shoko.BaseUrl = NormalizeBaseUrl(config.Shoko.BaseUrl);
         config.Shoko.ApiKey = (config.Shoko.ApiKey ?? string.Empty).Trim();
@@ -91,6 +97,12 @@ public static class ConfigurationValidator
 
         var trimmed = id.Trim().ToLowerInvariant();
         return trimmed.Length <= 64 ? trimmed : string.Empty;
+    }
+
+    public static string NormalizeHeroSource(string? source)
+    {
+        var value = (source ?? string.Empty).Trim().ToLowerInvariant();
+        return HeroSources.Contains(value) ? value : HeroSources[0];
     }
 
     private static string NormalizeDisplayMode(string? mode)

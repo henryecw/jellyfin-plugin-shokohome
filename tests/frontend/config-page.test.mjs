@@ -81,7 +81,7 @@ function normalizeNewView(viewHtml, isPluginpage, document) {
 function adminState() {
     return {
         Config: {
-            HomepageEnabled: true, HeroEnabled: true, HeroRotate: false, IncludedLibraries: [],
+            HomepageEnabled: true, HeroEnabled: true, HeroRotate: false, HeroSource: 'auto', HeroLimit: 3, IncludedLibraries: [],
             Sections: [
                 { Id: 'continue-watching', Enabled: true, Title: '', Limit: 12, DisplayMode: 'landscape', Options: [{ Key: 'hideCompleted', Value: 'true' }, { Key: 'animeOnly', Value: 'true' }] },
                 { Id: 'next-up', Enabled: false, Title: 'Up Next', Limit: 8, DisplayMode: 'landscape', Options: [] }
@@ -185,6 +185,9 @@ async function testConfigPageLoadsInDashboard() {
     check(admin.querySelector('#shok-version').textContent.includes('Shoko'), 'Shoko status line is rendered', admin.querySelector('#shok-version').textContent);
     check(admin.querySelector('#shok-cache-stats').textContent.includes('2 cached entries'), 'cache stats are rendered');
     check(admin.querySelector('#homepageEnabled').checked === true, 'homepage toggle reflects the configuration');
+    check(admin.querySelector('#heroSource').value === 'auto', 'hero source selector reflects the configuration');
+    check(String(admin.querySelector('#heroLimit').value) === '3', 'hero pool size reflects the configuration');
+    check(Array.from(admin.querySelector('#heroSource').options).map((o) => o.value).join(',') === 'auto,latest-aired,top-rated,recently-added,random', 'hero source offers every supported source');
     check(admin.querySelector('#shokoApiKey').value === '', 'API key field is empty and write-only');
     check(admin.querySelector('#shokoApiKey').placeholder.includes('stored'), 'stored key is indicated via placeholder');
 
@@ -195,6 +198,8 @@ async function testConfigPageLoadsInDashboard() {
     toggle.dispatchEvent(new window.Event('change', { bubbles: true }));
     admin.querySelector('#shokoApiKey').value = 'new-shoko-key';
     admin.querySelector('#shokoBaseUrl').value = 'http://shoko.local:8111';
+    admin.querySelector('#heroSource').value = 'top-rated';
+    admin.querySelector('#heroLimit').value = '5';
 
     admin.querySelector('#shok-save').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
     await waitFor(() => requests.some((r) => r.type === 'PUT'), 'save request');
@@ -204,6 +209,7 @@ async function testConfigPageLoadsInDashboard() {
     check(body.Sections[1].Id === 'next-up' && body.Sections[1].Enabled === true, 'toggling a section is included in the saved payload');
     check(body.Shoko.BaseUrl === 'http://shoko.local:8111' && body.Shoko.ApiKey === 'new-shoko-key', 'edited Shoko settings are included in the saved payload');
     check(body.HomepageEnabled === true && body.HeroEnabled === true, 'global toggles are included in the saved payload');
+    check(body.HeroSource === 'top-rated' && body.HeroLimit === 5, 'hero source and pool size are included in the saved payload');
 
     await waitFor(() => admin.querySelector('#shok-message').hidden === false, 'save confirmation message');
     check(admin.querySelector('#shok-message').textContent.includes('Settings saved'), 'a confirmation message is shown after saving');

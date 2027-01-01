@@ -126,6 +126,7 @@ public sealed class JellyfinLibraryService
         var query = new InternalItemsQuery(user)
         {
             Recursive = true,
+            IsVirtualItem = false,
             IsFolder = false,
             IsResumable = true,
             MediaTypes = new[] { MediaTypeEnum.Video },
@@ -155,7 +156,7 @@ public sealed class JellyfinLibraryService
 
         var dtoOptions = new DtoOptions(false) { EnableImages = false, EnableUserData = true };
         var result = _tvSeriesManager.GetNextUp(query, dtoOptions);
-        return result.Items ?? Array.Empty<BaseItem>();
+        return (result.Items ?? Array.Empty<BaseItem>()).Where(i => !i.IsVirtualItem).ToList();
     }
 
     public BaseItem? GetNextUpForSeries(User user, Guid seriesId)
@@ -169,7 +170,7 @@ public sealed class JellyfinLibraryService
         };
 
         var result = _tvSeriesManager.GetNextUp(query, new DtoOptions(false) { EnableImages = false, EnableUserData = true });
-        return result.Items is { Count: > 0 } items ? items[0] : null;
+        return result.Items?.FirstOrDefault(i => !i.IsVirtualItem);
     }
 
     public IReadOnlyList<BaseItem> GetRecentlyAddedEpisodes(User user, int fetchLimit)
@@ -183,6 +184,7 @@ public sealed class JellyfinLibraryService
         var query = new InternalItemsQuery(user)
         {
             Recursive = true,
+            IsVirtualItem = false,
             IsFolder = false,
             IncludeItemTypes = new[] { BaseItemKind.Episode },
             AncestorIds = scope,
@@ -226,6 +228,7 @@ public sealed class JellyfinLibraryService
         var query = new InternalItemsQuery(user)
         {
             Recursive = true,
+            IsVirtualItem = false,
             IncludeItemTypes = types.ToArray(),
             AncestorIds = scope,
             OrderBy = new (ItemSortBy, SortOrder)[] { (ItemSortBy.DateCreated, SortOrder.Descending) },
@@ -252,6 +255,7 @@ public sealed class JellyfinLibraryService
         var query = new InternalItemsQuery(user)
         {
             Recursive = true,
+            IsVirtualItem = false,
             IncludeItemTypes = new[] { BaseItemKind.Series, BaseItemKind.Movie },
             AncestorIds = scope,
             EnableTotalRecordCount = false
@@ -276,6 +280,7 @@ public sealed class JellyfinLibraryService
         var query = new InternalItemsQuery(user)
         {
             Recursive = true,
+            IsVirtualItem = false,
             IncludeItemTypes = new[] { BaseItemKind.Series, BaseItemKind.Movie },
             AncestorIds = scope,
             Limit = fetchLimit,
@@ -309,6 +314,34 @@ public sealed class JellyfinLibraryService
         return _libraryManager.GetItemsResult(query).Items ?? Array.Empty<BaseItem>();
     }
 
+    /// <summary>
+    /// Seasons whose premiere date falls on or after <paramref name="since"/>, newest first.
+    /// Used by the "Latest aired seasons" hero source; callers map each season to its series.
+    /// </summary>
+    public IReadOnlyList<BaseItem> GetLatestAiredSeasons(User user, DateTime sinceUtc, int fetchLimit)
+    {
+        var scope = GetScopedLibraryIds(user);
+        if (scope.Length == 0)
+        {
+            return Array.Empty<BaseItem>();
+        }
+
+        // No IsFolder filter: seasons are folders in Jellyfin's model.
+        var query = new InternalItemsQuery(user)
+        {
+            Recursive = true,
+            IsVirtualItem = false,
+            IncludeItemTypes = new[] { BaseItemKind.Season },
+            AncestorIds = scope,
+            MinPremiereDate = sinceUtc,
+            OrderBy = new (ItemSortBy, SortOrder)[] { (ItemSortBy.PremiereDate, SortOrder.Descending) },
+            Limit = fetchLimit,
+            EnableTotalRecordCount = false
+        };
+
+        return _libraryManager.GetItemsResult(query).Items ?? Array.Empty<BaseItem>();
+    }
+
     public BaseItemDto GetDto(BaseItem item, User user)
     {
         var options = new DtoOptions(false)
@@ -323,7 +356,8 @@ public sealed class JellyfinLibraryService
                 ItemFields.Genres,
                 ItemFields.Studios,
                 ItemFields.PrimaryImageAspectRatio,
-                ItemFields.Tags
+                ItemFields.Tags,
+                ItemFields.DateCreated
             }
         };
 

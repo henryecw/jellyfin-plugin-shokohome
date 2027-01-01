@@ -18,6 +18,42 @@ public class ConfigurationTests
         Assert.NotNull(config.Cache);
         Assert.NotNull(config.Anime);
         Assert.Equal(new[] { "Anime" }, config.Anime.GenreTags);
+        Assert.Equal("auto", config.HeroSource);
+        Assert.Equal(3, config.HeroLimit);
+    }
+
+    [Theory]
+    [InlineData("auto", "auto")]
+    [InlineData(" Latest-Aired ", "latest-aired")]
+    [InlineData("TOP-RATED", "top-rated")]
+    [InlineData("recently-added", "recently-added")]
+    [InlineData("random", "random")]
+    [InlineData("bogus", "auto")]
+    [InlineData("", "auto")]
+    [InlineData(null, "auto")]
+    public void Normalize_HeroSource(string? input, string expected)
+    {
+        var config = new PluginConfiguration { HeroSource = input! };
+
+        ConfigurationValidator.Normalize(config);
+
+        Assert.Equal(expected, config.HeroSource);
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(-3, 1)]
+    [InlineData(1, 1)]
+    [InlineData(10, 10)]
+    [InlineData(11, 10)]
+    [InlineData(999, 10)]
+    public void Normalize_ClampsHeroLimit(int input, int expected)
+    {
+        var config = new PluginConfiguration { HeroLimit = input };
+
+        ConfigurationValidator.Normalize(config);
+
+        Assert.Equal(expected, config.HeroLimit);
     }
 
     [Fact]

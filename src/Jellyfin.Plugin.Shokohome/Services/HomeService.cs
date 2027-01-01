@@ -140,41 +140,37 @@ public sealed class HomeService
 
     private async Task<List<HeroCard>> BuildHeroesAsync(User user, PluginConfiguration config, CancellationToken cancellationToken)
     {
-        var max = config.HeroRotate ? 3 : 1;
-        var seen = new HashSet<Guid>();
-        var candidates = new List<BaseItem>();
+        var source = ConfigurationValidator.NormalizeHeroSource(config.HeroSource);
+        var poolSize = Math.Clamp(config.HeroLimit, 1, 10);
+        var max = config.HeroRotate ? poolSize : 1;
 
-        // 1. Series/movies the user is currently watching.
+        // Continue-watching items are always loaded: they decide the resume targets for hero buttons.
         var resume = _library.GetResumeItems(user, 24, includeMovies: true);
-        foreach (var item in resume)
-        {
-            var target = ResolveHeroTarget(item);
-            if (target is not null && seen.Add(target.Id) && _library.IsAnime(target))
-            {
-                candidates.Add(target);
-            }
-        }
 
-        // 2. Fall back to the highest rated anime in the library.
-        if (candidates.Count < max)
+        List<BaseItem> candidates;
+        switch (source)
         {
-            foreach (var item in _library.GetDiscoveryCandidates(user, "top-rated", null, 24))
-            {
-                if (seen.Add(item.Id) && _library.IsAnime(item))
+            case "latest-aired":
+                candidates = BuildLatestAiredCandidates(user, cancellationToken);
+                break;
+            case "top-rated":
+                candidates = AnimeOnly(_library.GetDiscoveryCandidates(user, "top-rated", null, 60));
+                break;
+            case "recently-added":
+                candidates = AnimeOnly(_library.GetRecentlyAddedShows(user, 60, includeSeries: true, includeMovies: true));
+                break;
+            case "random":
+                candidates = AnimeOnly(_library.GetDiscoveryCandidates(user, "random", null, 160));
+                Random.Shared.Shuffle(CollectionsMarshal.AsSpan(candidates));
+                break;
+            default:
+                candidates = BuildAutoCandidates(user, resume, max);
+                if (config.HeroRotate)
                 {
-                    candidates.Add(item);
+                    Random.Shared.Shuffle(CollectionsMarshal.AsSpan(candidates));
                 }
-            }
-        }
 
-        if (candidates.Count == 0)
-        {
-            return new List<HeroCard>();
-        }
-
-        if (config.HeroRotate)
-        {
-            Random.Shared.Shuffle(CollectionsMarshal.AsSpan(candidates));
+                break;
         }
 
         var heroes = new List<HeroCard>();
@@ -188,6 +184,69 @@ public sealed class HomeService
         }
 
         return heroes;
+    }
+
+    /// <summary>
+    /// Default hero: series the user is watching, then the highest rated anime in the library.
+    /// </summary>
+    private List<BaseItem> BuildAutoCandidates(User user, IReadOnlyList<BaseItem> resume, int max)
+    {
+        var seen = new HashSet<Guid>();
+        var candidates = new List<BaseItem>();
+
+        foreach (var item in resume)
+        {
+            var target = ResolveHeroTarget(item);
+            if (target is not null && seen.Add(target.Id) && _library.IsAnime(target))
+            {
+                candidates.Add(target);
+            }
+        }
+
+        if (candidates.Count < max)
+        {
+            foreach (var item in _library.GetDiscoveryCandidates(user, "top-rated", null, 24))
+            {
+                if (seen.Add(item.Id) && _library.IsAnime(item))
+                {
+                    candidates.Add(item);
+                }
+            }
+        }
+
+        return candidates;
+    }
+
+    /// <summary>
+    /// Seasons that premiered within the last year, newest first, mapped to their series.
+    /// </summary>
+    private List<BaseItem> BuildLatestAiredCandidates(User user, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var since = _time.GetUtcNow().UtcDateTime.AddDays(-365);
+        var seen = new HashSet<Guid>();
+        var candidates = new List<BaseItem>();
+
+        foreach (var season in _library.GetLatestAiredSeasons(user, since, 80))
+        {
+            if (season is not Season tvSeason || tvSeason.SeriesId == Guid.Empty)
+            {
+                continue;
+            }
+
+            var series = _library.GetItem(tvSeason.SeriesId);
+            if (series is not null && seen.Add(series.Id) && _library.IsAnime(series))
+            {
+                candidates.Add(series);
+            }
+        }
+
+        return candidates;
+    }
+
+    private List<BaseItem> AnimeOnly(IReadOnlyList<BaseItem> items)
+    {
+        return items.Where(i => _library.IsAnime(i) && i is Series or Movie).ToList();
     }
 
     private async Task<HeroCard?> BuildHeroAsync(BaseItem item, IReadOnlyList<BaseItem> resume, User user, CancellationToken cancellationToken)

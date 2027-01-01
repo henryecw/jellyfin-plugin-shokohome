@@ -195,6 +195,9 @@ def main():
     check("library-discovery" in section_ids and not next(s for s in config["sections"] if s["id"] == "library-discovery")["enabled"],
           "library-discovery is disabled by default")
     check(config["homepageEnabled"] is True, "homepage replacement is enabled by default")
+    check(config.get("heroSource") == "auto" and config.get("heroLimit") == 3, "hero has a default source and pool size")
+    cw = next(s for s in config["sections"] if s["id"] == "continue-watching")
+    check(any(o["key"] == "includeNextUp" and o["value"] == "true" for o in cw["options"]), "Continue Watching includes next episodes by default")
     check(config["shoko"].get("apiKey") is None and config["shoko"]["hasApiKey"] is False,
           "admin DTO never includes the API key")
 
@@ -349,7 +352,9 @@ def main():
     status, reset, _ = request("POST", "/Shokohome/Admin/Config/Reset", token=admin_token)
     check(status == 200 and reset["homepageEnabled"] is True, "reset to defaults works")
     check(reset["sections"][0]["id"] == "continue-watching", "reset restores the default order")
-    check(next(s for s in reset["sections"] if s["id"] == "next-up")["enabled"] is True, "reset re-enables default sections")
+    check(next(s for s in reset["sections"] if s["id"] == "next-up")["enabled"] is False,
+          "reset keeps Next Up off by default (next episodes are merged into Continue Watching)")
+    check(next(s for s in reset["sections"] if s["id"] == "continue-watching")["enabled"] is True, "reset re-enables default sections")
     status, home, _ = request("GET", "/Shokohome/Home", token=viewer_token)
     check(home["sections"][0]["id"] == "continue-watching", "homepage reflects the reset for regular users")
 

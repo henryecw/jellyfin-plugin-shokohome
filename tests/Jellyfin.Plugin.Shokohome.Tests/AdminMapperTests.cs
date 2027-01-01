@@ -133,6 +133,8 @@ public class AdminMapperTests
         var libraryId = Guid.NewGuid();
         var dto = new AdminConfigDto
         {
+            HeroSource = "not-a-source",
+            HeroLimit = 50,
             IncludedLibraries = new[] { libraryId, libraryId },
             Sections = new List<SectionConfigDto>
             {
@@ -157,6 +159,8 @@ public class AdminMapperTests
         var config = AdminMapper.FromDto(dto, new PluginConfiguration(), registry);
 
         Assert.Equal(new[] { libraryId }, config.IncludedLibraries.ToArray());
+        Assert.Equal("auto", config.HeroSource);
+        Assert.Equal(10, config.HeroLimit); // clamped from 50
         Assert.Equal(50, config.Sections[0].Limit);
         Assert.Equal("My Title", config.Sections[0].Title);
         Assert.Equal("poster", config.Sections[0].DisplayMode);
@@ -202,6 +206,8 @@ public class AdminMapperTests
             HomepageEnabled = true,
             HeroEnabled = false,
             HeroRotate = true,
+            HeroSource = "latest-aired",
+            HeroLimit = 7,
             IncludedLibraries = new List<Guid> { Guid.NewGuid() },
             Sections = new List<SectionConfig>
             {
@@ -226,6 +232,10 @@ public class AdminMapperTests
 
         Assert.Equal(original.HeroRotate, roundTripped.HeroRotate);
         Assert.Equal(original.HeroEnabled, roundTripped.HeroEnabled);
+        Assert.Equal("latest-aired", roundTripped.HeroSource);
+        Assert.Equal(7, roundTripped.HeroLimit);
+        Assert.Equal(dto.HeroSource, dtoAgain.HeroSource);
+        Assert.Equal(dto.HeroLimit, dtoAgain.HeroLimit);
         Assert.Equal(original.IncludedLibraries, roundTripped.IncludedLibraries);
         Assert.Equal("key", roundTripped.Shoko.ApiKey);
         Assert.Equal(dto.HeroRotate, dtoAgain.HeroRotate);

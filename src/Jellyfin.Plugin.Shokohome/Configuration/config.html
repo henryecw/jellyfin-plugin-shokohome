@@ -468,9 +468,26 @@
         </label>
         <label class="shok-switch">
           <input type="checkbox" id="heroRotate">
-          <span>Rotate featured anime (up to 3 per page load)</span>
+          <span>Rotate featured anime between the hero pool</span>
         </label>
       </div>
+      <div class="shok-grid2">
+        <label class="shok-field">
+          <span>Hero source</span>
+          <select id="heroSource">
+            <option value="auto">Auto - continue watching, then top rated</option>
+            <option value="latest-aired">Latest aired seasons (premiered in the last year)</option>
+            <option value="top-rated">Top rated anime</option>
+            <option value="recently-added">Recently added anime</option>
+            <option value="random">Random anime</option>
+          </select>
+        </label>
+        <label class="shok-field">
+          <span>Hero pool size (1-10)</span>
+          <input type="number" id="heroLimit" min="1" max="10" step="1">
+        </label>
+      </div>
+      <p class="shok-hint">The hero pool is the list of candidates the hero picks from. With rotation on, up to that many featured anime are cycled in the browser; with rotation off only the first one is shown.</p>
       <h3>Libraries</h3>
       <p class="shok-hint">Library-based sections only read from the selected libraries (still limited to what each user may access). Leave all unchecked to include every library. Anime identification applies inside mixed libraries too.</p>
       <div class="shok-checklist" id="shok-libraries"></div>
@@ -790,6 +807,8 @@
         byId('homepageEnabled').checked = !!c.HomepageEnabled;
         byId('heroEnabled').checked = !!c.HeroEnabled;
         byId('heroRotate').checked = !!c.HeroRotate;
+        byId('heroSource').value = c.HeroSource || 'auto';
+        byId('heroLimit').value = c.HeroLimit || 3;
 
         var libSlot = byId('shok-libraries');
         libSlot.replaceChildren();
@@ -1089,6 +1108,8 @@
         c.HomepageEnabled = byId('homepageEnabled').checked;
         c.HeroEnabled = byId('heroEnabled').checked;
         c.HeroRotate = byId('heroRotate').checked;
+        c.HeroSource = byId('heroSource').value;
+        c.HeroLimit = parseInt(byId('heroLimit').value, 10) || 3;
 
         var s = c.Shoko || {};
         s.Enabled = byId('shokoEnabled').checked;

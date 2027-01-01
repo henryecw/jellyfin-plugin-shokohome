@@ -172,9 +172,57 @@ def main():
     check(status == 200 and section.get("State") == "ok" and SERIES_TITLE in titles,
           "Discover Anime (top rated) returns the anime series", f"(state={section.get('State') if isinstance(section, dict) else '?'}, titles={titles})")
 
-    # ---- non-anime media is filtered out by the anime classifier (genre "Anime" rule)
-    # The seeded library only has the anime series, so assert the negative direction: an unknown
-    # section still 404s and a disabled section is not served.
+    # ---- hero sources: top-rated and recently-added must both pick the seeded series
+    for source in ("top-rated", "recently-added", "latest-aired"):
+        status, state = request("GET", "/Shokohome/Admin/Config", token=token)
+        config = state["Config"]
+        config["HeroSource"] = source
+        config["HeroRotate"] = True
+        config["HeroLimit"] = 4
+        status, saved = request("PUT", "/Shokohome/Admin/Config", config, token=token)
+        check(status == 200 and saved.get("HeroSource") == source, f"hero source '{source}' can be saved", f"(got {status}, {saved.get('HeroSource') if isinstance(saved, dict) else ''})")
+        status, home = request("GET", "/Shokohome/Home", token=token)
+        hero_titles = [h.get("Title") for h in (home or {}).get("Heroes", [])] if isinstance(home, dict) else []
+        if source == "latest-aired":
+            # The seeded media has no premiere dates, so this source falls back to an empty hero.
+            check(status == 200 and isinstance(hero_titles, list), "hero source 'latest-aired' responds without errors", f"(heroes={hero_titles})")
+        else:
+            check(status == 200 and SERIES_TITLE in hero_titles, f"hero source '{source}' picks the seeded series", f"(heroes={hero_titles})")
+
+    # ---- merged Continue Watching: a finished episode turns into a "Next up" entry
+    # Find the episode with IndexNumber 1 of the seeded series and mark it as watched.
+    status, ep_payload = request("GET", f"/Users/{user_id}/Items?Recursive=true&IncludeItemTypes=Episode", token=token)
+    eps = (ep_payload or {}).get("Items", [])
+    first_ep = next((e for e in eps if e.get("IndexNumber") == 1), None)
+    check(first_ep is not None, "seeded series has an episode with index 1")
+    if first_ep is not None:
+        status, _ = request("POST", f"/Users/{user_id}/PlayedItems/{first_ep['Id']}", token=token)
+        check(status in (200, 204), "an episode can be marked as played through the Jellyfin API", f"(got {status})")
+        status, section = request("GET", "/Shokohome/Home/Sections/continue-watching", token=token)
+        items = (section or {}).get("Items", []) if isinstance(section, dict) else []
+        merged = [i for i in items if i.get("Badge") == "Next up"]
+        check(status == 200 and section.get("State") == "ok" and len(merged) >= 1,
+              "Continue Watching includes the next episode of a followed series (merged Next Up)",
+              f"(state={section.get('State') if isinstance(section, dict) else '?'}, items={[(i.get('Title'), i.get('Subtitle'), i.get('Badge')) for i in items]})")
+        if merged:
+            check(merged[0].get("Title") == SERIES_TITLE and "E2" in (merged[0].get("Subtitle") or ""),
+                  "merged entry is the next episode (S1 E2) of the series", f"({merged[0].get('Subtitle')})")
+            check(merged[0].get("PlaybackAction") == "play", "next-episode entry offers native play")
+
+        # With the includeNextUp option off, the next episode disappears from Continue Watching.
+        status, state = request("GET", "/Shokohome/Admin/Config", token=token)
+        config = state["Config"]
+        for section_cfg in config["Sections"]:
+            if section_cfg["Id"] == "continue-watching":
+                for option in section_cfg["Options"]:
+                    if option["Key"] == "includeNextUp":
+                        option["Value"] = "false"
+        status, _ = request("PUT", "/Shokohome/Admin/Config", config, token=token)
+        status, section = request("GET", "/Shokohome/Home/Sections/continue-watching", token=token)
+        items = (section or {}).get("Items", []) if isinstance(section, dict) else []
+        check(status == 200 and len([i for i in items if i.get("Badge") == "Next up"]) == 0,
+              "disabling 'Include next episodes' removes merged Next Up entries", f"(items={[(i.get('Title'), i.get('Badge')) for i in items]})")
+
     status, _ = request("GET", "/Shokohome/Home/Sections/does-not-exist", token=token)
     check(status == 404, "unknown section still returns 404")
 

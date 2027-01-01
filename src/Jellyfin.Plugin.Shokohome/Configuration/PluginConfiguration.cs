@@ -25,6 +25,18 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     public bool HeroRotate { get; set; }
 
     /// <summary>
+    /// Gets or sets the hero source: auto (continue watching then top rated), latest-aired
+    /// (seasons that premiered in the last year), top-rated, recently-added or random.
+    /// </summary>
+    public string HeroSource { get; set; } = "auto";
+
+    /// <summary>
+    /// Gets or sets how many candidates the rotating hero can use (1-10). Only one hero is
+    /// shown while <see cref="HeroRotate"/> is off.
+    /// </summary>
+    public int HeroLimit { get; set; } = 3;
+
+    /// <summary>
     /// Gets or sets the libraries included in homepage queries. Empty means all accessible libraries.
     /// </summary>
     public List<Guid> IncludedLibraries { get; set; } = new();

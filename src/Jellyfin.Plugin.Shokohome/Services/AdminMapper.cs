@@ -24,6 +24,8 @@ public static class AdminMapper
             HomepageEnabled = config.HomepageEnabled,
             HeroEnabled = config.HeroEnabled,
             HeroRotate = config.HeroRotate,
+            HeroSource = ConfigurationValidator.NormalizeHeroSource(config.HeroSource),
+            HeroLimit = Math.Clamp(config.HeroLimit, 1, 10),
             IncludedLibraries = config.IncludedLibraries?.ToList() ?? new List<Guid>(),
             Sections = layout.Resolve(config).Select(s => new SectionConfigDto
             {
@@ -131,6 +133,8 @@ public static class AdminMapper
             HomepageEnabled = dto.HomepageEnabled,
             HeroEnabled = dto.HeroEnabled,
             HeroRotate = dto.HeroRotate,
+            HeroSource = ConfigurationValidator.NormalizeHeroSource(dto.HeroSource),
+            HeroLimit = Math.Clamp(dto.HeroLimit == 0 ? 3 : dto.HeroLimit, 1, 10),
             IncludedLibraries = (dto.IncludedLibraries ?? Array.Empty<Guid>()).Distinct().ToList(),
             Sections = sections,
             Shoko = new ShokoOptions

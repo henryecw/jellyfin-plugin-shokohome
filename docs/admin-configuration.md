@@ -14,7 +14,9 @@ replaced; a broken configuration never prevents Jellyfin from starting.
 |---|---|---|
 | Take control of the Jellyfin homepage | On | When off, no script or stylesheet is injected and the stock Jellyfin homepage is untouched (instant kill switch). |
 | Show the featured hero | On | Adds the large featured banner at the top. |
-| Rotate featured anime | Off | Off: one hero. On: up to three heroes, chosen and cycled in the browser every 12 s (paused on hover/focus, disabled with reduced motion). |
+| Rotate featured anime | Off | Off: only the first hero of the pool is shown. On: up to *Hero pool size* heroes are cycled in the browser every 12 s (paused on hover/focus, disabled with reduced motion). |
+| Hero source | Auto | Where hero candidates come from: **Auto** (series you are watching, then the highest rated anime), **Latest aired seasons** (seasons that premiered in the last year, newest first, mapped to their series), **Top rated anime**, **Recently added anime**, or **Random anime**. |
+| Hero pool size | 3 | 1–10 candidates the hero can rotate between. Candidates without artwork or with nothing playable still fall back to their details page. |
 | Libraries | All | Library-based sections only read from the selected libraries (intersected with each user's own access). Leave all unchecked to include every library. |
 
 ## Homepage sections
@@ -33,7 +35,9 @@ A **Ready / Needs Shoko** pill shows whether the section can currently load data
 configured or not). Disabled sections stay in the list and keep their settings. Unknown section
 ids in a configuration file are preserved (so downgrading does not lose settings) but not shown.
 
-The default order and defaults are:
+The default order and defaults are (Continue Watching merges in-progress items with the next
+episode of followed series, so the standalone Next Up row is off by default — it stays available
+if you want a separate row):
 
 | # | Section | Default mode | Limit | Enabled by default |
 |---|---|---|---|---|
@@ -43,7 +47,7 @@ The default order and defaults are:
 | 4 | Recently Added Episodes | landscape | 16 | yes |
 | 5 | Returning Series | poster | 12 | yes |
 | 6 | Recently Added Anime | poster | 16 | yes |
-| 7 | Next Up | landscape | 12 | yes |
+| 7 | Next Up | landscape | 12 | no |
 | 8 | Discover Anime | poster | 12 | **no** |
 
 ## Shoko integration

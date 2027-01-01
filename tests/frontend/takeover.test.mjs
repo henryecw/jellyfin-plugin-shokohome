@@ -174,6 +174,9 @@ async function testMountAndHome() {
     check(heroPlay.getAttribute('data-positionticks') === '120', 'hero play button carries the resume position');
     check(heroPlay.getAttribute('data-serverid') === 'test-server' && heroPlay.getAttribute('data-mediatype') === 'Video', 'hero play button carries server id and media type');
     check(heroPlay.closest('.itemsContainer') !== null, 'hero play button is wrapped in an itemsContainer for native click routing');
+    check(heroPlay.classList.contains('shokohome-hero-btn') && heroPlay.classList.contains('shokohome-hero-btn--primary'), 'hero play button carries the hero button classes');
+    check(!heroPlay.classList.contains('shokohome-play'), 'hero play button does not use the round card-overlay class (it clipped the label)');
+    check(heroPlay.textContent.trim() === 'Resume', 'hero play button shows its label text', heroPlay.textContent);
 
     const continueSection = root.querySelector('[data-section-id="continue-watching"]');
     const card = await waitFor(() => continueSection.querySelector('.shokohome-card'), 'continue watching card');
@@ -302,6 +305,10 @@ async function testSeasonalViewAndModal() {
             { Year: 2026, Season: 'Winter', Count: 1, IsCurrent: false, PosterUrl: null }
         ]
     };
+    fixtures['Shokohome/Catalog/Seasons/2026/Winter'] = {
+        Year: 2026, Season: 'Winter', IsCurrent: false,
+        Items: [{ AniDbId: 3, Title: 'Winter Show', Type: 'TV', Studios: ['Studio W'], Tags: ['Drama'], EpisodeCount: 12, AiringStatus: 'Finished', InLibrary: false, ItemId: null, ImageTag: null, PosterUrl: 'Shokohome/Images/shoko/winter', NextEpisodeNumber: null, NextAirDate: null, NextAirDateOnly: '2026-01-10', IsDateOnly: true }]
+    };
     fixtures['Shokohome/Catalog/Seasons/2026/Spring'] = {
         Year: 2026, Season: 'Spring', IsCurrent: true,
         Items: [
@@ -323,13 +330,26 @@ async function testSeasonalViewAndModal() {
     const browse = await waitFor(() => root.querySelector('.shokohome-section-more .shokohome-link'), 'browse seasons link');
     click(h.window, browse);
 
-    await waitFor(() => root.querySelectorAll('.shokohome-chip').length === 2, 'season chips');
-    const chips = Array.from(root.querySelectorAll('.shokohome-chip'));
-    check(chips.some((c) => c.classList.contains('is-active') && c.textContent.includes('Spring 2026')), 'the current season chip is active');
+    const yearSelect = await waitFor(() => root.querySelector('select[aria-label="Year"]'), 'year selector');
+    const seasonSelect = root.querySelector('select[aria-label="Season"]');
+    await waitFor(() => yearSelect.options.length >= 1, 'year options');
+    check(root.querySelectorAll('.shokohome-chip, .shokohome-season-chips').length === 0, 'no season chip list is rendered (seasons are chosen with the year and season selectors)');
+    check(yearSelect.value === '2026' && seasonSelect.value === 'Spring', 'year and season selectors show the current season', yearSelect.value + '/' + seasonSelect.value);
     const cards = await waitFor(() => {
         const list = root.querySelectorAll('.shokohome-card--season');
         return list.length === 2 ? list : null;
     }, 'season cards');
+    check(Array.from(seasonSelect.options).map((o) => o.value).join(',') === 'Winter,Spring,Summer,Fall', 'season selector offers Winter, Spring, Summer and Fall');
+    // Switching the season with the selector loads that season's chart.
+    seasonSelect.value = 'Winter';
+    seasonSelect.dispatchEvent(new h.window.Event('change', { bubbles: true }));
+    await waitFor(() => root.querySelectorAll('.shokohome-card--season').length === 1 && root.querySelector('.shokohome-card--season').textContent.includes('Winter Show'), 'winter season loaded through the selector');
+    check(root.querySelector('.shokohome-season-summary').textContent.includes('Winter 2026'), 'season summary updates after changing the selector');
+    check(h.calls.some((c) => c.startsWith('Shokohome/Catalog/Seasons/2026/Winter')), 'changing the season selector requests the new season');
+    // Switch back to Spring for the rest of the checks.
+    seasonSelect.value = 'Spring';
+    seasonSelect.dispatchEvent(new h.window.Event('change', { bubbles: true }));
+    await waitFor(() => root.querySelectorAll('.shokohome-card--season').length === 2, 'spring season restored');
     check(cards[0].classList.contains('is-external') === false && cards[0].querySelector('.shokohome-badge--library') !== null, 'library anime is marked as in library');
     check(cards[1].classList.contains('is-external') && cards[1].querySelector('.shokohome-badge--library') === null, 'external anime is marked as not in library');
     check(cards[0].querySelector('.shokohome-air-ep').textContent === 'Ep 5', 'next episode number is shown for a season entry');
@@ -403,6 +423,9 @@ async function testScheduleView() {
         return list.length === 7 ? list : null;
     }, 'week view with seven days');
     check(days.length === 7, 'week view renders seven days');
+    check(root.querySelector('.shokohome-schedule-toolbar .shokohome-schedule-tabs .shokohome-segmented') !== null, 'schedule controls use the toolbar layout (tabs group)');
+    check(root.querySelector('.shokohome-schedule-toolbar .shokohome-schedule-actions .shokohome-schedule-nav') !== null, 'schedule controls group the day/week navigation in the actions area');
+    check(root.querySelector('.shokohome-schedule-toolbar .shokohome-schedule-actions .shokohome-schedule-seasons') !== null, 'season browser link is part of the actions area');
     const rows = root.querySelectorAll('.shokohome-schedule-row');
     check(rows.length === 2, 'both airings are rendered', String(rows.length));
     const first = rows[0];

@@ -357,10 +357,10 @@
         return el;
     }
 
-    function actionButton(card, label, extraClass) {
+    function actionButton(card, label, visualClass) {
         var btn = h('button', {
             type: 'button',
-            class: 'itemAction shokohome-play ' + (extraClass || ''),
+            class: 'itemAction ' + (visualClass || ''),
             'aria-label': label,
             dataset: {
                 action: card.PlaybackAction || 'play',
@@ -441,7 +441,7 @@
             media.appendChild(h('span', { class: 'shokohome-badge', text: card.Badge }));
         }
         if (card.PlaybackAction && card.IsPlayable && card.ItemId) {
-            media.appendChild(actionButton(card, card.PlaybackAction === 'resume' ? 'Resume' : 'Play', 'shokohome-card-play'));
+            media.appendChild(actionButton(card, card.PlaybackAction === 'resume' ? 'Resume' : 'Play', 'shokohome-play shokohome-card-play'));
         }
         var pct = progressPercent(card);
         if (pct != null && pct > 0) {
@@ -914,21 +914,7 @@
                 seasonSelect.appendChild(h('option', { value: s, text: s }));
             });
 
-            var chipSlot = h('div', { class: 'shokohome-season-chips' });
             var current = { year: Number(year) || null, season: season || null };
-
-            function updateChips() {
-                if (!chipSlot) {
-                    return;
-                }
-                var chips = chipSlot.querySelectorAll('.shokohome-chip');
-                for (var i = 0; i < chips.length; i++) {
-                    var chip = chips[i];
-                    var active = Number(chip.getAttribute('data-year')) === current.year && chip.getAttribute('data-season') === current.season;
-                    chip.classList.toggle('is-active', active);
-                    chip.setAttribute('aria-pressed', active ? 'true' : 'false');
-                }
-            }
 
             function load(yearValue, seasonValue) {
                 if (!yearValue || !seasonValue) {
@@ -938,7 +924,6 @@
                 current.season = seasonValue;
                 yearSelect.value = String(yearValue);
                 seasonSelect.value = seasonValue;
-                updateChips();
                 detailSlot.replaceChildren(skeletonRow('poster'));
                 var detailToken = state.viewToken;
                 apiGet('Shokohome/Catalog/Seasons/' + yearValue + '/' + encodeURIComponent(seasonValue)).then(function (detail) {
@@ -961,12 +946,13 @@
                 h('label', { class: 'shokohome-field' }, h('span', { text: 'Season' }), seasonSelect));
             container.appendChild(viewHeader('Seasonal Anime', 'Browse anime by season. Data comes from Shoko; entries not in your library open a short info card.', goHome));
             container.appendChild(controls);
-            container.appendChild(chipSlot);
             container.appendChild(detailSlot);
 
             yearSelect.addEventListener('change', function () {
                 var targetYear = Number(yearSelect.value);
                 var targetSeason = seasonSelect.value;
+                // When the current season does not exist in the chosen year, use that year's first
+                // available season from the season list instead of requesting a non-existent one.
                 var found = null;
                 if (state.seasons && state.seasons.length) {
                     var sameYear = state.seasons.filter(function (s) { return s.Year === targetYear; });
@@ -995,28 +981,13 @@
                     years.unshift(defaultYear);
                 }
                 years.forEach(function (y) { yearSelect.appendChild(h('option', { value: String(y), text: String(y) })); });
-
-                chipSlot.replaceChildren();
-                state.seasons.slice().sort(function (a, b) {
-                    return (b.Year * 4 + SEASONS.indexOf(b.Season)) - (a.Year * 4 + SEASONS.indexOf(a.Season));
-                }).forEach(function (s) {
-                    var chip = h('button', {
-                        type: 'button',
-                        class: 'shokohome-chip',
-                        'aria-pressed': 'false',
-                        title: s.Season + ' ' + s.Year + ' \u00b7 ' + s.Count + ' anime' + (s.IsCurrent ? ' \u00b7 current' : ''),
-                        dataset: { year: s.Year, season: s.Season }
-                    }, h('span', { text: s.Season + ' ' + s.Year }), h('span', { class: 'shokohome-chip-count', text: String(s.Count) }));
-                    chip.addEventListener('click', function () { load(s.Year, s.Season); });
-                    chipSlot.appendChild(chip);
-                });
                 load(Number(year) || defaultYear, season || defaultSeason);
             }, function (err) {
                 if (token !== state.viewToken || !container.isConnected) {
                     return;
                 }
                 yearSelect.appendChild(h('option', { value: String(new Date().getFullYear()), text: String(new Date().getFullYear()) }));
-                chipSlot.replaceChildren(noticeBox('unavailable',
+                detailSlot.replaceChildren(noticeBox('unavailable',
                     statusOf(err) === 503 ? 'Seasonal data needs Shoko. It is not configured or cannot be reached right now.' : 'Seasons could not be loaded right now.',
                     retryButton(function () { openSeasons(year, season); })));
             });
@@ -1183,17 +1154,18 @@
                         onclick: function () { view.mode = m.id; renderControls(); loadData(); }
                     }));
                 });
-                controlsSlot.appendChild(tabs);
-
+                var actions = [];
                 if (view.mode !== 'upcoming') {
                     var step = view.mode === 'week' ? 7 : 1;
-                    var nav = h('div', { class: 'shokohome-schedule-nav' },
+                    actions.push(h('div', { class: 'shokohome-schedule-nav' },
                         h('button', { type: 'button', class: 'shokohome-icon-btn', 'aria-label': view.mode === 'week' ? 'Previous week' : 'Previous day', onclick: function () { view.anchor = addDays(view.anchor, -step); renderControls(); loadData(); } }, icon('left')),
-                        h('button', { type: 'button', class: 'shokohome-btn shokohome-btn--quiet', text: 'Today', onclick: function () { view.anchor = startOfDay(new Date()); renderControls(); loadData(); } }),
-                        h('button', { type: 'button', class: 'shokohome-icon-btn', 'aria-label': view.mode === 'week' ? 'Next week' : 'Next day', onclick: function () { view.anchor = addDays(view.anchor, step); renderControls(); loadData(); } }, icon('right')));
-                    controlsSlot.appendChild(nav);
+                        h('button', { type: 'button', class: 'shokohome-btn shokohome-btn--quiet shokohome-schedule-today', text: 'Today', onclick: function () { view.anchor = startOfDay(new Date()); renderControls(); loadData(); } }),
+                        h('button', { type: 'button', class: 'shokohome-icon-btn', 'aria-label': view.mode === 'week' ? 'Next week' : 'Next day', onclick: function () { view.anchor = addDays(view.anchor, step); renderControls(); loadData(); } }, icon('right'))));
                 }
-                controlsSlot.appendChild(h('button', { type: 'button', class: 'shokohome-link', text: 'Browse seasons instead', onclick: function () { openSeasons(); } }));
+                actions.push(h('button', { type: 'button', class: 'shokohome-link shokohome-schedule-seasons', text: 'Browse seasons', onclick: function () { openSeasons(); } }));
+                controlsSlot.appendChild(h('div', { class: 'shokohome-schedule-toolbar' },
+                    h('div', { class: 'shokohome-schedule-tabs' }, tabs),
+                    h('div', { class: 'shokohome-schedule-actions' }, actions)));
             }
 
             function loadData() {

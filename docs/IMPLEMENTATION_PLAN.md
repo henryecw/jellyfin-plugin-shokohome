@@ -165,6 +165,46 @@ Found while testing against the maintainer's Jellyfin 12.4.0 + Shoko 6.1.1 + 219
 | Live Shoko 6.1.1 via a local Jellyfin + plugin (read-only API calls) | ✅ seasons, chart, schedule, images, section endpoints |
 | Released `shokohome_0.1.1.0.zip` asset (downloaded from GitHub) on Jellyfin 12.4.0 | ✅ 69 smoke checks + 10 seeded-library checks; MD5 matches manifest |
 
+## Changes in 0.2.0.0 (from live feedback)
+
+- [x] **Seasonal Anime**: removed the chip list (Shoko knew 155 seasons); the Year/Season
+      selectors are the only switcher.
+- [x] **Anime Schedule**: rebuilt the controls into a toolbar (tabs left; `< Today >` + "Browse
+      seasons" right, aligned, wrapping on mobile) and improved row/day spacing and alignment.
+      Verified with a Playwright geometry pass (no overlaps, gaps >= 8/12 px, no horizontal
+      overflow at 1600 px and 390 px) and screenshots.
+- [x] **Hero Watch button**: it no longer reuses the round `.shokohome-play` overlay class, which
+      had forced `border-radius: 50%` and clipped the label. Browser check: 114x44 px pill,
+      radius 999px, label fully inside.
+- [x] **Episode click bug**: Recently Added Episodes included Shokofin *virtual* placeholder
+      episodes (`LocationType: Virtual`, no file) that open a "Missing" details page. Library
+      queries now filter `IsVirtualItem = false` (episodes, shows, discovery, Shoko index, latest
+      seasons) and Next Up results are filtered too. Root cause confirmed against the live
+      library (real episodes are `FileSystem`, placeholders `Virtual`).
+- [x] **Customisable hero**: `HeroSource` (auto / latest-aired / top-rated / recently-added /
+      random) and `HeroLimit` (1-10) in config, validator, admin DTO/mapper, admin page and
+      `HomeService` hero builder; `latest-aired` uses Seasons with a premiere date in the last
+      year mapped to their series. Unit tests + seeded-library checks (top-rated and
+      recently-added pick the seeded series; latest-aired responds cleanly with no premiere
+      dates).
+- [x] **Merged Continue Watching**: one list of in-progress items and Jellyfin next-up entries,
+      deduplicated per series, interleaved by recency (last watched vs date added). Option
+      `includeNextUp` (default on). The standalone Next Up provider is kept but off by default.
+      Seeded-library test: marking S1E1 played makes S1E2 appear as a "Next up" entry in Continue
+      Watching; disabling the option removes it.
+
+### Verification for 0.2.0.0
+
+| Check | Result |
+|---|---|
+| `dotnet build -c Release` / `dotnet format --verify-no-changes` | ✅ |
+| Unit tests (`dotnet test -c Release`) | ✅ 215 passed |
+| Frontend jsdom tests | ✅ 84 takeover + 32 config-page checks |
+| Container smoke test (`jellyfin/jellyfin:12.0`, `12.4`) | ✅ 72 checks each |
+| Seeded-library integration test (`jellyfin/jellyfin:12.0`, `12.4`) | ✅ 22 checks each |
+| Playwright UI pass on local Jellyfin 12.4 + live Shoko 6.1 (read-only) | ✅ 27 checks: hero pill button, schedule toolbar geometry at 1600px and 390px, no season chips, Fall 2026 chart through the selectors, no console errors |
+| Released asset re-run on Jellyfin 12.4 | recorded after publishing `v0.2.0` |
+
 ## Verification summary at v0.1.0.0
 
 | Check | Result |
