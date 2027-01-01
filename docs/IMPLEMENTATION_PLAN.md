@@ -163,7 +163,7 @@ Found while testing against the maintainer's Jellyfin 12.4.0 + Shoko 6.1.1 + 219
 | Seeded-library integration test (`jellyfin/jellyfin:12.0`, `12.4`) | ✅ 10 checks each |
 | Real-browser check (Playwright) of dashboard settings page and homepage on local Jellyfin 12.4 | ✅ settings page renders, homepage shows hero/sections, no console errors |
 | Live Shoko 6.1.1 via a local Jellyfin + plugin (read-only API calls) | ✅ seasons, chart, schedule, images, section endpoints |
-| Released asset re-run on Jellyfin 12.4 | recorded after publishing `v0.1.1` |
+| Released `shokohome_0.1.1.0.zip` asset (downloaded from GitHub) on Jellyfin 12.4.0 | ✅ 69 smoke checks + 10 seeded-library checks; MD5 matches manifest |
 
 ## Verification summary at v0.1.0.0
 
