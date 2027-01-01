@@ -35,3 +35,7 @@ Thumbs.db
 
 # Node (frontend tooling is optional; source is plain JS)
 node_modules/
+
+# Python
+__pycache__/
+*.pyc

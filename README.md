@@ -60,16 +60,22 @@ metadata plugin that writes `AniDB` provider IDs. Without those, the built-in ge
 
 ## Compatibility
 
-Tested by the project's automated checks:
+Tested for v0.1.0.0 (each line: plugin built against that line's `Jellyfin.Controller` /
+`Jellyfin.Model` packages, installed into a fresh `jellyfin/jellyfin` <line> container, then the
+66-check smoke test run):
 
-| Jellyfin | Plugin build | Verification |
-|---|---|---|
-| 12.0.0 | net10.0, `targetAbi` 12.0.0.0 | ✅ unit tests, frontend tests, container smoke test (66 checks) |
-| 12.1 – 12.4 | same binary | built + container smoke test in the Compatibility workflow |
+| Jellyfin | Verification |
+|---|---|
+| 12.0.0 | ✅ container smoke test, 66/66 |
+| 12.1.0 | ✅ container smoke test, 66/66 |
+| 12.2.0 | ✅ container smoke test, 66/66 |
+| 12.3.0 | ✅ container smoke test, 66/66 |
+| 12.4.0 | ✅ container smoke test, 66/66 for the 12.4 build **and** for the published `shokohome_0.1.0.0.zip` release asset |
 
-Jellyfin **10.11 and older are not supported** (they run on .NET 9 and cannot load this plugin).
-Versions are not claimed as compatible until the Compatibility workflow has actually passed for
-them.
+The release binary is the `net10.0` build against 12.0.0 packages with `targetAbi` 12.0.0.0.
+The Compatibility workflow repeats the per-line build and container smoke test for every pull
+request that touches source or scripts and weekly. Jellyfin **10.11 and older are not supported**
+(they run on .NET 9 and cannot load this plugin).
 
 ## Installation
 
@@ -86,8 +92,10 @@ them.
 4. Hard-refresh the web client (Ctrl+Shift+R).
 5. Open **Dashboard → Plugins → Shokohome** to configure it.
 
-> The manifest is published to the `gh-pages` branch by the Release workflow. If that URL is not
-> live yet, no release has been published — use the manual method below.
+> **Repository owner, one-time setup:** enable GitHub Pages for this repository under
+> **Settings → Pages → Deploy from a branch → `gh-pages` → `/ (root)`**. The Release workflow
+> keeps `manifest.json` on the `gh-pages` branch, but the URL above only resolves after Pages is
+> enabled. Until then, install manually from the release assets below.
 
 ### Manual installation
 

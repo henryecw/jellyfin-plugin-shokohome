@@ -103,15 +103,21 @@ Last updated at the end of the v0.1.0.0 initial implementation.
 - [x] CI workflow: restore, build, tests, format check, frontend tests, secret scan, release dry
       run + manifest validation
 - [x] Compatibility workflow: build against Jellyfin.Controller/Model 12.0–12.4 + container smoke
-      test per line — **not yet executed on GitHub** (no remote Actions runs from the dev box)
+      test per line — written for CI; the same procedure was executed locally for all five lines
+      (see the verification summary)
 - [x] Release workflow: tag → version check → build/test → zip + checksums → GitHub release →
       manifest merge → gh-pages push
 - [x] `scripts/release.py`: package, notes, manifest, validate, meta (dry run verified locally)
 - [x] README + docs: admin configuration, Shoko integration, homepage sections, API, development,
       release (plus architecture, technical decisions, this plan), CHANGELOG, CONTRIBUTING,
       SECURITY, CODE_OF_CONDUCT, LICENSE (GPL-3.0)
-- [ ] First CI/Compatibility/Release run on GitHub (requires the commit to be pushed)
-- [ ] GitHub Pages enabled for the repository (Settings → Pages → `gh-pages` branch)
+- [x] CI run on GitHub: success (run 53136286209, `main` @ db970cd)
+- [x] Release run on GitHub: success (run 53136447368, tag `v0.1.0`); GitHub release `v0.1.0`
+      with zip + md5 + sha256 assets; `manifest.json` pushed to `gh-pages` and its checksum
+      verified against the downloaded release asset
+- [ ] GitHub Pages enabled for the repository (Settings → Pages → `gh-pages` branch / root) —
+      owner-only setting; the catalog URL does not resolve until this is done
+- [ ] Compatibility workflow run on GitHub Actions (procedure verified locally for 12.0–12.4)
 - [ ] Live Shoko verification (see Phase 5)
 
 ## Verification summary at v0.1.0.0
@@ -125,5 +131,9 @@ Last updated at the end of the v0.1.0.0 initial implementation.
 | Secret scan (`scripts/check-secrets.sh`) | ✅ clean |
 | Release dry run (package/manifest/validate) | ✅ manifest valid |
 | Container smoke test (`jellyfin/jellyfin:12.0`) | ✅ 66 checks passed (plugin Active) |
-| Compatibility lines 12.1–12.4 | not run locally; covered by the Compatibility workflow |
+| Compatibility: Jellyfin 12.1, 12.2, 12.3, 12.4 (per-line builds) | ✅ container smoke test, 66/66 each |
+| Published release asset on Jellyfin 12.4.0 | ✅ container smoke test, 66/66 (md5 matches manifest) |
+| GitHub Actions CI on `main` | ✅ success |
+| GitHub Actions Release on `v0.1.0` | ✅ success (release + `gh-pages` manifest) |
+| GitHub Pages catalog URL | ⏳ 404 until Pages is enabled in repository settings |
 | Live Shoko Server | not available; unit-tested only |
