@@ -88,6 +88,8 @@ public class ShokoClientTests
         Assert.Contains("to=2026-04-16T22%3A00%3A00Z", uri);
         Assert.Contains("includeDateOnly=true", uri);
         Assert.Contains("inCollection=true", uri);
+        Assert.Contains("include=Series,Poster,EpisodeTitle", uri);
+        Assert.Contains("type=Episode", uri);
         Assert.Single(airings);
         var airing = airings[0];
         Assert.Equal(5, airing.Number);

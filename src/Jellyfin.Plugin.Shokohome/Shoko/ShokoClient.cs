@@ -97,7 +97,12 @@ public sealed class ShokoClient
             + "&inCollection=true"
             + "&includeUnresolved=true"
             + "&includeEstimates=true"
-            + "&includeDateOnly=" + (includeDateOnly ? "true" : "false");
+            + "&includeDateOnly=" + (includeDateOnly ? "true" : "false")
+            // Ask Shoko to attach series info, poster and episode title to each airing so entries
+            // outside the library still have a title, artwork and episode name in the schedule.
+            + "&include=Series,Poster,EpisodeTitle"
+            // Regular episodes only: without this Shoko also lists creditless OP/ED ("Credits") airings.
+            + "&type=Episode";
 
         return SendAsync<List<ShokoEpisodeAiring>>(path, null, null, cancellationToken);
     }

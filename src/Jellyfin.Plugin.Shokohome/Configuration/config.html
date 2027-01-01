@@ -1,3 +1,4 @@
+<div data-role="page" id="shokohome-config-page" class="page type-interior pluginConfigurationPage fullWidthContent">
 <div class="shokohome-admin" id="shokohome-admin">
   <style>
     .shokohome-admin {
@@ -593,13 +594,28 @@
     (function () {
       'use strict';
 
-      var root = document.getElementById('shokohome-admin');
-      if (!root || root.getAttribute('data-shok-init') === '1') {
-        return;
-      }
-      root.setAttribute('data-shok-init', '1');
+      var bootAttempts = 0;
 
-      function $(id) {
+      function boot() {
+        var rootEl = document.getElementById('shokohome-admin');
+        if (!rootEl) {
+          // The dashboard inserts the page before running its scripts; if this script runs
+          // first, wait briefly for the element instead of silently giving up (blank page).
+          if (bootAttempts++ < 60) {
+            window.setTimeout(boot, 50);
+          }
+          return;
+        }
+        if (rootEl.getAttribute('data-shok-init') === '1') {
+          return;
+        }
+        rootEl.setAttribute('data-shok-init', '1');
+        init(rootEl);
+      }
+
+      function init(root) {
+
+      function byId(id) {
         return root.querySelector('#' + id);
       }
 
@@ -643,14 +659,14 @@
       }
 
       function showMessage(text, kind) {
-        var box = $('shok-message');
+        var box = byId('shok-message');
         box.textContent = text;
         box.className = 'shok-message' + (kind === 'ok' ? ' is-ok' : kind === 'error' ? ' is-error' : '');
         box.hidden = false;
       }
 
       function clearMessage() {
-        $('shok-message').hidden = true;
+        byId('shok-message').hidden = true;
       }
 
       function splitList(value) {
@@ -771,11 +787,11 @@
 
       function renderBasics() {
         var c = state.config;
-        $('homepageEnabled').checked = !!c.HomepageEnabled;
-        $('heroEnabled').checked = !!c.HeroEnabled;
-        $('heroRotate').checked = !!c.HeroRotate;
+        byId('homepageEnabled').checked = !!c.HomepageEnabled;
+        byId('heroEnabled').checked = !!c.HeroEnabled;
+        byId('heroRotate').checked = !!c.HeroRotate;
 
-        var libSlot = $('shok-libraries');
+        var libSlot = byId('shok-libraries');
         libSlot.replaceChildren();
         if (!state.libraries.length) {
           libSlot.appendChild(el('span', 'shok-muted', 'No libraries were returned for this account.'));
@@ -801,28 +817,28 @@
         });
 
         var s = c.Shoko || {};
-        $('shokoEnabled').checked = !!s.Enabled;
-        $('shokoBaseUrl').value = s.BaseUrl || '';
-        $('shokoApiKey').value = '';
-        $('shokoApiKey').placeholder = s.HasApiKey ? 'A key is stored - leave blank to keep it' : 'Paste the API key from Shoko';
-        $('shokoTimeout').value = s.TimeoutSeconds || 10;
-        $('shokoHorizon').value = s.AiringHorizonDays || 14;
-        $('shokoClearWrap').hidden = !s.HasApiKey;
-        $('shokoClearKey').checked = !!s.ClearApiKey;
+        byId('shokoEnabled').checked = !!s.Enabled;
+        byId('shokoBaseUrl').value = s.BaseUrl || '';
+        byId('shokoApiKey').value = '';
+        byId('shokoApiKey').placeholder = s.HasApiKey ? 'A key is stored - leave blank to keep it' : 'Paste the API key from Shoko';
+        byId('shokoTimeout').value = s.TimeoutSeconds || 10;
+        byId('shokoHorizon').value = s.AiringHorizonDays || 14;
+        byId('shokoClearWrap').hidden = !s.HasApiKey;
+        byId('shokoClearKey').checked = !!s.ClearApiKey;
 
         var a = c.Anime || {};
-        $('animeUseProviderIds').checked = !!a.UseProviderIds;
-        $('animeUseGenreTags').checked = !!a.UseGenreTags;
-        $('animeGenreTags').value = (a.GenreTags || []).join(', ');
-        $('animeUsePathPatterns').checked = !!a.UsePathPatterns;
-        $('animePathPatterns').value = (a.PathPatterns || []).join(', ');
+        byId('animeUseProviderIds').checked = !!a.UseProviderIds;
+        byId('animeUseGenreTags').checked = !!a.UseGenreTags;
+        byId('animeGenreTags').value = (a.GenreTags || []).join(', ');
+        byId('animeUsePathPatterns').checked = !!a.UsePathPatterns;
+        byId('animePathPatterns').value = (a.PathPatterns || []).join(', ');
 
         var k = c.Cache || {};
-        $('cacheSeasonal').value = k.SeasonalTtlMinutes || 360;
-        $('cacheAiring').value = k.AiringTtlMinutes || 15;
-        $('cacheRelations').value = k.RelationsTtlMinutes || 720;
-        $('cacheStale').value = k.StaleMinutes == null ? 720 : k.StaleMinutes;
-        $('cacheBackgroundRefresh').checked = !!k.BackgroundRefresh;
+        byId('cacheSeasonal').value = k.SeasonalTtlMinutes || 360;
+        byId('cacheAiring').value = k.AiringTtlMinutes || 15;
+        byId('cacheRelations').value = k.RelationsTtlMinutes || 720;
+        byId('cacheStale').value = k.StaleMinutes == null ? 720 : k.StaleMinutes;
+        byId('cacheBackgroundRefresh').checked = !!k.BackgroundRefresh;
 
         renderStatus();
         renderCacheStats();
@@ -838,16 +854,16 @@
         } else {
           text = 'Shoko: configured, not reachable' + (st.LastError ? ' - ' + st.LastError : '');
         }
-        $('shok-version').textContent = text;
+        byId('shok-version').textContent = text;
       }
 
       function renderCacheStats() {
         var cache = state.cache || {};
-        $('shok-cache-stats').textContent = (cache.Entries || 0) + ' cached entries \u00b7 ' + (cache.Hits || 0) + ' hits \u00b7 ' + (cache.StaleHits || 0) + ' stale hits \u00b7 ' + (cache.Misses || 0) + ' misses \u00b7 ' + (cache.Failures || 0) + ' failed loads';
+        byId('shok-cache-stats').textContent = (cache.Entries || 0) + ' cached entries \u00b7 ' + (cache.Hits || 0) + ' hits \u00b7 ' + (cache.StaleHits || 0) + ' stale hits \u00b7 ' + (cache.Misses || 0) + ' misses \u00b7 ' + (cache.Failures || 0) + ' failed loads';
       }
 
       function clearDropTargets() {
-        var nodes = $('shok-sections').querySelectorAll('.is-drop-target');
+        var nodes = byId('shok-sections').querySelectorAll('.is-drop-target');
         for (var i = 0; i < nodes.length; i++) {
           nodes[i].classList.remove('is-drop-target');
         }
@@ -883,7 +899,7 @@
       }
 
       function focusMoveButton(sectionId, index) {
-        var details = $('shok-sections').querySelector('details[data-id="' + sectionId + '"]');
+        var details = byId('shok-sections').querySelector('details[data-id="' + sectionId + '"]');
         if (!details) {
           return;
         }
@@ -897,7 +913,7 @@
       }
 
       function renderSections() {
-        var slot = $('shok-sections');
+        var slot = byId('shok-sections');
         var open = {};
         var oldDetails = slot.querySelectorAll('details.shok-section[open]');
         for (var i = 0; i < oldDetails.length; i++) {
@@ -1052,8 +1068,8 @@
         state.libraries = payload.Libraries || [];
         state.shoko = payload.Shoko || {};
         state.cache = payload.Cache || {};
-        $('shok-loading').hidden = true;
-        $('shok-page').hidden = false;
+        byId('shok-loading').hidden = true;
+        byId('shok-page').hidden = false;
         renderBasics();
         renderSections();
       }
@@ -1064,62 +1080,62 @@
 
       function setBusy(busy) {
         ['shok-save', 'shok-reset', 'shok-test', 'shok-refresh-cache'].forEach(function (id) {
-          $(id).disabled = busy;
+          byId(id).disabled = busy;
         });
       }
 
       function syncConfigFromForm() {
         var c = state.config;
-        c.HomepageEnabled = $('homepageEnabled').checked;
-        c.HeroEnabled = $('heroEnabled').checked;
-        c.HeroRotate = $('heroRotate').checked;
+        c.HomepageEnabled = byId('homepageEnabled').checked;
+        c.HeroEnabled = byId('heroEnabled').checked;
+        c.HeroRotate = byId('heroRotate').checked;
 
         var s = c.Shoko || {};
-        s.Enabled = $('shokoEnabled').checked;
-        s.BaseUrl = $('shokoBaseUrl').value.trim();
-        var key = $('shokoApiKey').value.trim();
+        s.Enabled = byId('shokoEnabled').checked;
+        s.BaseUrl = byId('shokoBaseUrl').value.trim();
+        var key = byId('shokoApiKey').value.trim();
         if (key) {
           s.ApiKey = key;
         }
-        s.ClearApiKey = $('shokoClearKey').checked;
-        s.TimeoutSeconds = parseInt($('shokoTimeout').value, 10) || 10;
-        s.AiringHorizonDays = parseInt($('shokoHorizon').value, 10) || 14;
+        s.ClearApiKey = byId('shokoClearKey').checked;
+        s.TimeoutSeconds = parseInt(byId('shokoTimeout').value, 10) || 10;
+        s.AiringHorizonDays = parseInt(byId('shokoHorizon').value, 10) || 14;
         c.Shoko = s;
 
         var a = c.Anime || {};
-        a.UseProviderIds = $('animeUseProviderIds').checked;
-        a.UseGenreTags = $('animeUseGenreTags').checked;
-        a.GenreTags = splitList($('animeGenreTags').value);
-        a.UsePathPatterns = $('animeUsePathPatterns').checked;
-        a.PathPatterns = splitList($('animePathPatterns').value);
+        a.UseProviderIds = byId('animeUseProviderIds').checked;
+        a.UseGenreTags = byId('animeUseGenreTags').checked;
+        a.GenreTags = splitList(byId('animeGenreTags').value);
+        a.UsePathPatterns = byId('animeUsePathPatterns').checked;
+        a.PathPatterns = splitList(byId('animePathPatterns').value);
         c.Anime = a;
 
         var k = c.Cache || {};
-        k.SeasonalTtlMinutes = parseInt($('cacheSeasonal').value, 10) || 360;
-        k.AiringTtlMinutes = parseInt($('cacheAiring').value, 10) || 15;
-        k.RelationsTtlMinutes = parseInt($('cacheRelations').value, 10) || 720;
-        k.StaleMinutes = parseInt($('cacheStale').value, 10);
+        k.SeasonalTtlMinutes = parseInt(byId('cacheSeasonal').value, 10) || 360;
+        k.AiringTtlMinutes = parseInt(byId('cacheAiring').value, 10) || 15;
+        k.RelationsTtlMinutes = parseInt(byId('cacheRelations').value, 10) || 720;
+        k.StaleMinutes = parseInt(byId('cacheStale').value, 10);
         if (!isFinite(k.StaleMinutes)) {
           k.StaleMinutes = 720;
         }
-        k.BackgroundRefresh = $('cacheBackgroundRefresh').checked;
+        k.BackgroundRefresh = byId('cacheBackgroundRefresh').checked;
         c.Cache = k;
       }
 
       function save() {
         clearMessage();
         setBusy(true);
-        $('shok-saved').textContent = 'Saving...';
+        byId('shok-saved').textContent = 'Saving...';
         syncConfigFromForm();
         request('PUT', 'Shokohome/Admin/Config', state.config).then(function () {
           return load().then(function () {
             setBusy(false);
-            $('shok-saved').textContent = '';
+            byId('shok-saved').textContent = '';
             showMessage('Settings saved. The homepage now uses this layout for all users.', 'ok');
           });
         }).catch(function (err) {
           setBusy(false);
-          $('shok-saved').textContent = '';
+          byId('shok-saved').textContent = '';
           showMessage('Could not save the settings: ' + describeError(err), 'error');
         });
       }
@@ -1142,12 +1158,12 @@
       }
 
       function testShoko() {
-        var result = $('shok-test-result');
+        var result = byId('shok-test-result');
         result.textContent = 'Testing...';
         result.style.color = '';
         request('POST', 'Shokohome/Admin/Shoko/Test', {
-          baseUrl: $('shokoBaseUrl').value.trim(),
-          apiKey: $('shokoApiKey').value.trim() || null
+          baseUrl: byId('shokoBaseUrl').value.trim(),
+          apiKey: byId('shokoApiKey').value.trim() || null
         }).then(function (res) {
           result.textContent = res.Message;
           result.style.color = res.Ok ? '#8ff0c8' : '#ffb4b4';
@@ -1158,7 +1174,7 @@
       }
 
       function refreshCache() {
-        var result = $('shok-cache-result');
+        var result = byId('shok-cache-result');
         result.textContent = 'Clearing...';
         request('POST', 'Shokohome/Admin/Cache/Refresh').then(function (cache) {
           state.cache = cache || {};
@@ -1171,18 +1187,18 @@
 
       // ---------------------------------------------------------- wiring
 
-      $('shok-save').addEventListener('click', save);
-      $('shok-reset').addEventListener('click', reset);
-      $('shok-test').addEventListener('click', testShoko);
-      $('shok-refresh-cache').addEventListener('click', refreshCache);
-      $('shok-open-home').addEventListener('click', function () {
+      byId('shok-save').addEventListener('click', save);
+      byId('shok-reset').addEventListener('click', reset);
+      byId('shok-test').addEventListener('click', testShoko);
+      byId('shok-refresh-cache').addEventListener('click', refreshCache);
+      byId('shok-open-home').addEventListener('click', function () {
         if (api && typeof api.getUrl === 'function') {
           window.location.href = api.getUrl('web/index.html') + '#/home';
         }
       });
 
       load().catch(function (err) {
-        var loading = $('shok-loading');
+        var loading = byId('shok-loading');
         loading.replaceChildren();
         loading.appendChild(el('div', null, 'Could not load shokohome settings: ' + describeError(err)));
         var retry = el('button', 'shok-btn', 'Retry');
@@ -1191,6 +1207,14 @@
         retry.addEventListener('click', function () { window.location.reload(); });
         loading.appendChild(retry);
       });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
     })();
   </script>
+</div>
 </div>

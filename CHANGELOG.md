@@ -4,6 +4,41 @@ All notable changes to shokohome are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses four-part plugin
 versions (semantic versioning plus the Jellyfin build revision): `MAJOR.MINOR.PATCH.REVISION`.
 
+## [0.1.1.0] - 2027-01-01
+
+Bug-fix release from testing against a live Jellyfin 12.4 server and Shoko Server 6.1.
+
+### Fixed
+
+- **Blank plugin settings page.** The configuration page was a bare `<div>`; jellyfin-web's
+  dashboard loader (`viewContainer.js`) only accepts plugin pages wrapped in
+  `div[data-role="page"]` and threw `TypeError: Cannot read properties of undefined (reading
+  'classList')` (minified: `v is undefined`) when inserting it. The page is now wrapped like
+  official Jellyfin plugin pages, its DOM helper no longer trips jellyfin-web's jQuery sniffing,
+  and its script waits for the element before initialising.
+- **Series were missing from library-backed sections.** Internal Jellyfin item queries used
+  `IsFolder = false`, but Series are folders in Jellyfin's model, so every series was silently
+  excluded. This left *Recently Added Anime* empty, broke *Discover Anime* and the hero's top-rated
+  candidates, and made the Shoko provider-ID library index empty (so no Shoko entry could ever be
+  marked "in library"). The folder filter is no longer applied to queries that include Series.
+- **Schedule/Next Episodes airing requests** now ask Shoko for series info, poster and episode
+  title (`include=Series,Poster,EpisodeTitle`) so entries outside the library have a title,
+  artwork and episode name, and filter to regular episodes (`type=Episode`) so OP/ED credit
+  entries no longer appear as episodes.
+
+### Added
+
+- `tests/frontend/config-page.test.mjs`: runs the real configuration page through jellyfin-web's
+  `normalizeNewView`/`parseHtml` logic in jsdom, then exercises loading, saving, reordering and
+  the Shoko connection test.
+- `scripts/library-smoke-test.sh` + `scripts/library_smoke_test.py`: seeds a disposable Jellyfin
+  with a tiny anime series and verifies Recently Added Anime/Episodes, the hero and Discover Anime
+  against real Jellyfin query semantics (regression guard for the Series/IsFolder bug).
+- Smoke test now fetches `/web/configurationpage?name=shokohome` and asserts the
+  `data-role="page"` wrapper.
+- Verified against a live Shoko Server 6.1 instance (seasons, season charts, airing windows,
+  relations endpoint and the image proxy).
+
 ## [0.1.0.0] - 2027-01-01
 
 First release.

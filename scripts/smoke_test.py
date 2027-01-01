@@ -165,6 +165,15 @@ def main():
     status, payload, _ = request("GET", "/Shokohome/web/unknown-file")
     check(status == 404, "unknown web asset is not served", f"(got {status})")
 
+    # ---- plugin configuration page contract (jellyfin-web viewContainer.js requires data-role="page")
+    status, cfg_html, _ = request("GET", "/web/configurationpage?name=shokohome", token=admin_token, raw=True)
+    cfg_text = cfg_html.decode("utf-8", "replace") if isinstance(cfg_html, (bytes, bytearray)) else str(cfg_html)
+    check(status == 200 and 'data-role="page"' in cfg_text and 'shokohome-admin' in cfg_text,
+          "plugin settings page is served inside a div[data-role=page] (dashboard loader contract)", f"(got {status})")
+    check(cfg_text.count('data-role="page"') == 1 and "pluginConfigurationPage" in cfg_text,
+          "settings page has exactly one page root with plugin page classes")
+    check("$(" not in cfg_text and "$." not in cfg_text,
+          "settings page does not match jellyfin-web's jQuery sniffing heuristic")
     # ---- web injection (default enabled)
     status, html, _ = request("GET", "/web/index.html", raw=True)
     text = html.decode("utf-8", "replace")

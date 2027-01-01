@@ -49,6 +49,12 @@ npm ci
 npm test
 ```
 
+`config-page.test.mjs` runs the real `Configuration/config.html` through jellyfin-web's verbatim
+`normalizeNewView` / `parseHtml` loader logic in jsdom (the contract that requires
+`div[data-role="page"]`), then executes its script the way jQuery does after inserting the view:
+loading, rendering sections, toggling, saving, testing the Shoko connection, arrow reordering and
+the jQuery-sniffing heuristic.
+
 `takeover.test.mjs` runs the real `Frontend/shokohome.js` inside jsdom against a simulated
 Jellyfin page (`#homeTab > .sections`) and a fake `ApiClient`:
 
@@ -109,7 +115,26 @@ The web client loads from `http://127.0.0.1:18097/web/index.html#/home` after co
 wizard. Useful browser console checks: `window.ApiClient`, `#homeTab > .sections`,
 `#shokohome-root`.
 
-## Testing against a real Shoko (not done in the dev environment)
+## Seeded-library integration test
+
+```bash
+JF_IMAGE=jellyfin/jellyfin:12.4 bash scripts/library-smoke-test.sh   # port 18098
+```
+
+This starts a disposable Jellyfin, seeds a tiny anime series (embedded 1.6 KB MP4 fixture,
+`tvshow.nfo` with genre "Anime" and rating 8.5, two episodes), creates a TV library through the
+API and verifies the library-backed sections against real Jellyfin query semantics:
+
+- `recently-added-anime` returns the series (regression guard: a stray `IsFolder = false` in
+  internal queries silently excludes Series, which are folders in Jellyfin),
+- `recently-added-episodes` returns both episodes,
+- the hero features the rated series, and Discover Anime (top-rated) returns it after enabling it
+  through the admin API.
+
+The seeded series is matched by the default genre rule rather than a provider ID, so the test
+needs no metadata plugins.
+
+## Testing against a real Shoko
 
 Shoko was not running in the environment where v0.1 was developed. To verify integration:
 
@@ -142,6 +167,12 @@ Shoko was not running in the environment where v0.1 was developed. To verify int
 
 - **Jellyfin 12 JSON is PascalCase** and null properties are omitted. Frontend code and the
   config page read PascalCase fields; the smoke test client camelizes keys for readability.
+- **Plugin configuration pages must be wrapped in `div[data-role="page"]`** (jellyfin-web's
+  `viewContainer.js` returns `undefined` otherwise and throws on `view.classList`). Avoid `$(`
+  and `$.` in the page HTML/script — jellyfin-web's loader treats them as a legacy jQuery page.
+- **Never set `IsFolder = false` on `InternalItemsQuery` when Series may be returned** — Series are
+  folders and are filtered out. Use `IncludeItemTypes` alone. `scripts/library-smoke-test.sh`
+  guards this.
 - **Legacy auth is off by default on Jellyfin 12**: use the `Authorization: MediaBrowser … Token`
   header for API calls and the `ApiKey` query parameter for image URLs. `api_key`/`X-Emby-Token`
   are not used.

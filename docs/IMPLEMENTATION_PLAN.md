@@ -120,6 +120,51 @@ Last updated at the end of the v0.1.0.0 initial implementation.
 - [ ] Compatibility workflow run on GitHub Actions (procedure verified locally for 12.0–12.4)
 - [ ] Live Shoko verification (see Phase 5)
 
+## Post-release fixes in 0.1.1.0 (from live-server testing)
+
+Found while testing against the maintainer's Jellyfin 12.4.0 + Shoko 6.1.1 + 219-series library:
+
+- [x] **Blank plugin settings page** — jellyfin-web's `viewContainer.js` requires
+      `div[data-role="page"]`; without it `loadView()` threw on `view.classList`. The page is now
+      wrapped like official plugin pages, the `$()` helper was renamed to `byId()` (no jQuery
+      sniffing), and the script retries until its root exists. Regression tests: jsdom
+      `config-page.test.mjs` (28 checks, runs jellyfin-web's `normalizeNewView`/`parseHtml` logic),
+      embedded-asset assertions in `AuthorizationTests`, and a live
+      `/web/configurationpage?name=shokohome` check in the smoke test (69 checks).
+- [x] **Series missing from library sections** — internal queries used `IsFolder = false`, which
+      excludes Series (they are folders in Jellyfin): Recently Added Anime, Discover Anime, the
+      hero's top-rated candidates and the Shoko provider-ID index were empty. Removed the folder
+      filter from queries that include Series. Regression test:
+      `scripts/library-smoke-test.sh` (seeds a disposable Jellyfin with an NFO-driven test series
+      and checks Recently Added Anime/Episodes, the hero and Discover Anime; 10 checks; before the
+      fix the old 0.1.0.0 DLL returned empty on the same data).
+- [x] **Schedule/Next Episodes airing requests** now send `include=Series,Poster,EpisodeTitle`
+      and `type=Episode` to Shoko, so entries outside the library get a title, poster and episode
+      name, and OP/ED "Credits" airings are excluded.
+- [x] **First live Shoko integration run** against Shoko Server 6.1.1 (read-only): seasons list,
+      2026 Fall chart with in-library matching by provider ID, airing window titles/posters/episode
+      titles, external poster through the image proxy, and the section endpoints. Timed countdowns
+      could not be exercised because no airing-schedule provider is installed in that Shoko.
+- [x] Investigated the reported dashboard error `j.find is not a function`: not reproducible on a
+      clean Jellyfin 12.4 dashboard across all dashboard routes with a temporary admin session;
+      the only errors found were the config page crash (fixed) and a Jellyfin locale error for
+      API-created users without a locale (not plugin related). SkinManager is still listed as
+      Active on that server and remains the most likely source of per-user web-client conflicts;
+      verified the homepage/config page load without any dashboard errors when it is not applied.
+
+### Verification for 0.1.1.0
+
+| Check | Result |
+|---|---|
+| `dotnet build -c Release` / `dotnet format --verify-no-changes` | ✅ |
+| Unit tests (`dotnet test -c Release`) | ✅ 201 passed |
+| Frontend jsdom tests | ✅ 74 takeover + 28 config-page checks |
+| Container smoke test (`jellyfin/jellyfin:12.0`, `12.4`) | ✅ 69 checks each |
+| Seeded-library integration test (`jellyfin/jellyfin:12.0`, `12.4`) | ✅ 10 checks each |
+| Real-browser check (Playwright) of dashboard settings page and homepage on local Jellyfin 12.4 | ✅ settings page renders, homepage shows hero/sections, no console errors |
+| Live Shoko 6.1.1 via a local Jellyfin + plugin (read-only API calls) | ✅ seasons, chart, schedule, images, section endpoints |
+| Released asset re-run on Jellyfin 12.4 | recorded after publishing `v0.1.1` |
+
 ## Verification summary at v0.1.0.0
 
 | Check | Result |

@@ -58,3 +58,9 @@ jobs:
           PLUGIN_DIR: ${{ github.workspace }}/artifacts/publish
           DUMP_LOGS_ON_FAIL: '1'
         run: bash scripts/smoke-test.sh
+
+      - name: Seeded-library integration test in jellyfin/jellyfin:${{ matrix.jf }}
+        env:
+          JF_IMAGE: jellyfin/jellyfin:${{ matrix.jf }}
+          PLUGIN_DIR: ${{ github.workspace }}/artifacts/publish
+        run: bash scripts/library-smoke-test.sh

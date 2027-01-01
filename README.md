@@ -7,7 +7,7 @@ charts, watch progress and optional [Shoko](https://shokoanime.com/) integration
 Shokohome is server-administered: the administrator defines the layout once and every user gets
 it. There is nothing to configure per user.
 
-> **Status:** v0.1.0 — first release. See [Known limitations](#known-limitations) and the
+> **Status:** v0.1.1 — first release plus bug fixes from live Jellyfin/Shoko testing. See [Known limitations](#known-limitations) and the
 > [compatibility matrix](#compatibility).
 
 ---
@@ -71,6 +71,11 @@ Tested for v0.1.0.0 (each line: plugin built against that line's `Jellyfin.Contr
 | 12.2.0 | ✅ container smoke test, 66/66 |
 | 12.3.0 | ✅ container smoke test, 66/66 |
 | 12.4.0 | ✅ container smoke test, 66/66 for the 12.4 build **and** for the published `shokohome_0.1.0.0.zip` release asset |
+
+For **0.1.1.0** the container smoke test (69 checks) was re-run on Jellyfin 12.0.0 and 12.4.0 and
+the seeded-library integration test (10 checks) passed on both; the bug fixes since 0.1.0.0 are
+the config page wrapper, library queries no longer excluding Series, and the Shoko airing
+request filters.
 
 The release binary is the `net10.0` build against 12.0.0 packages with `targetAbi` 12.0.0.0.
 The Compatibility workflow repeats the per-line build and container smoke test for every pull
@@ -165,10 +170,14 @@ Details: [docs/shoko-integration.md](docs/shoko-integration.md).
   because they are not in the library). Titles are not linked to external websites.
 - **Shoko airing data depends on Shoko's providers.** Without an airing-schedule provider in
   Shoko, only AniDB date-only entries exist: no times, no countdowns.
-- **Shoko integration has not yet been exercised against a live Shoko instance in the project's
-  development environment.** It is covered by unit tests for parsing, caching, degradation and
-  URL construction against recorded API shapes, and by the real Jellyfin container smoke test for
-  everything else. Run it against your Shoko and report issues.
+- **Shoko integration** has been exercised against a live Shoko Server 6.1 instance (seasons,
+  season charts, airing windows, relations and the image proxy) in addition to unit tests and
+  mocked HTTP. Timed countdowns still depend on an airing-schedule provider plugin inside Shoko;
+  without one only date-only AniDB entries exist. Seasonal data reflects whatever Shoko has
+  imported so far.
+- **Web-client-patching plugins can conflict.** Skins and other plugins that rewrite the Jellyfin
+  web client (e.g. SkinManager) may clash with the homepage takeover or the dashboard. Disable or
+  uninstall them if you see dashboard errors or a broken layout, then hard-refresh the browser.
 - **No recommendation algorithm** beyond Jellyfin metadata (genre, community rating, watch
   state). No external anime APIs are called.
 - **Libraries without Shokofin** need a genre/tag or path rule to recognise anime in mixed

@@ -81,6 +81,15 @@ public class AuthorizationTests
         Assert.DoesNotContain("innerHTML", js);
         Assert.Contains("shokohome-admin", config);
         Assert.Contains("Shokohome/Admin/Config", config);
+
+        // jellyfin-web's dashboard (viewContainer.js) only treats a plugin page as a page view when
+        // the HTML contains data-role="page"; without it loadView() throws on view.classList and
+        // renders a blank settings page.
+        Assert.Contains("data-role=\"page\"", config);
+        Assert.Contains("pluginConfigurationPage", config);
+        // The page must not look like a jQuery page to jellyfin-web's hasjQuery heuristic.
+        Assert.DoesNotContain("$(", config);
+        Assert.DoesNotContain("$.", config);
     }
 
     [Fact]

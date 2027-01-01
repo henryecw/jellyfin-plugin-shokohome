@@ -221,10 +221,11 @@ public sealed class JellyfinLibraryService
             return Array.Empty<BaseItem>();
         }
 
+        // Note: do NOT set IsFolder = false here. Series are folders in Jellyfin's model and
+        // would be excluded by that filter; movies are not folders, so no folder filter is needed.
         var query = new InternalItemsQuery(user)
         {
             Recursive = true,
-            IsFolder = false,
             IncludeItemTypes = types.ToArray(),
             AncestorIds = scope,
             OrderBy = new (ItemSortBy, SortOrder)[] { (ItemSortBy.DateCreated, SortOrder.Descending) },
@@ -246,10 +247,11 @@ public sealed class JellyfinLibraryService
             return Array.Empty<BaseItem>();
         }
 
+        // Series are folders in Jellyfin's model; a folder filter would exclude them and break
+        // Shoko provider-ID matching, so only the item types are restricted here.
         var query = new InternalItemsQuery(user)
         {
             Recursive = true,
-            IsFolder = false,
             IncludeItemTypes = new[] { BaseItemKind.Series, BaseItemKind.Movie },
             AncestorIds = scope,
             EnableTotalRecordCount = false
@@ -270,10 +272,10 @@ public sealed class JellyfinLibraryService
             return Array.Empty<BaseItem>();
         }
 
+        // No IsFolder filter: series are folders and would otherwise be excluded.
         var query = new InternalItemsQuery(user)
         {
             Recursive = true,
-            IsFolder = false,
             IncludeItemTypes = new[] { BaseItemKind.Series, BaseItemKind.Movie },
             AncestorIds = scope,
             Limit = fetchLimit,
