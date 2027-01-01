@@ -203,7 +203,7 @@ Found while testing against the maintainer's Jellyfin 12.4.0 + Shoko 6.1.1 + 219
 | Container smoke test (`jellyfin/jellyfin:12.0`, `12.4`) | ✅ 72 checks each |
 | Seeded-library integration test (`jellyfin/jellyfin:12.0`, `12.4`) | ✅ 22 checks each |
 | Playwright UI pass on local Jellyfin 12.4 + live Shoko 6.1 (read-only) | ✅ 27 checks: hero pill button, schedule toolbar geometry at 1600px and 390px, no season chips, Fall 2026 chart through the selectors, no console errors |
-| Released asset re-run on Jellyfin 12.4 | recorded after publishing `v0.2.0` |
+| Released `shokohome_0.2.0.0.zip` asset (downloaded from GitHub) on Jellyfin 12.4.0 | ✅ 72 smoke + 22 seeded-library checks; MD5 matches manifest |
 
 ## Verification summary at v0.1.0.0
 
