@@ -1,0 +1,110 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Derive plugin version from the tag
+        id: version
+        run: |
+          set -euo pipefail
+          VERSION="$(python3 scripts/release.py version-from-tag --tag "${GITHUB_REF_NAME}")"
+          python3 scripts/release.py check-tag --tag "${GITHUB_REF_NAME}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Plugin version: ${VERSION}"
+
+      - name: Restore, build and test
+        run: |
+          set -euo pipefail
+          dotnet restore
+          dotnet build --no-restore -c Release
+          dotnet test --no-build -c Release
+
+      - name: Publish plugin
+        run: |
+          set -euo pipefail
+          dotnet publish src/Jellyfin.Plugin.Shokohome/Jellyfin.Plugin.Shokohome.csproj \
+            -c Release -o artifacts/publish --no-restore -p:Version=${{ steps.version.outputs.version }}
+
+      - name: Package (zip + checksums)
+        run: |
+          set -euo pipefail
+          python3 scripts/release.py package \
+            --publish-dir artifacts/publish --dist artifacts/dist \
+            --version ${{ steps.version.outputs.version }}
+
+      - name: Extract release notes
+        run: |
+          set -euo pipefail
+          python3 scripts/release.py notes \
+            --version ${{ steps.version.outputs.version }} \
+            --changelog CHANGELOG.md --out artifacts/dist/release-notes.md
+
+      - name: Create GitHub release with assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "${GITHUB_REF_NAME}" \
+            "artifacts/dist/shokohome_${{ steps.version.outputs.version }}.zip" \
+            "artifacts/dist/shokohome_${{ steps.version.outputs.version }}.zip.md5" \
+            "artifacts/dist/shokohome_${{ steps.version.outputs.version }}.zip.sha256" \
+            --title "Shokohome ${{ steps.version.outputs.version }}" \
+            --notes-file artifacts/dist/release-notes.md
+
+      - name: Fetch existing plugin repository manifest
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/pages
+          if curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/gh-pages/manifest.json" \
+              -o artifacts/dist/existing-manifest.json; then
+            echo "Using existing manifest from gh-pages."
+          else
+            echo "[]" > artifacts/dist/existing-manifest.json
+          fi
+          python3 scripts/release.py manifest \
+            --version ${{ steps.version.outputs.version }} \
+            --tag "${GITHUB_REF_NAME}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --dist artifacts/dist \
+            --existing artifacts/dist/existing-manifest.json \
+            --notes artifacts/dist/release-notes.md \
+            --out artifacts/pages/manifest.json
+          python3 scripts/release.py validate --manifest artifacts/pages/manifest.json
+
+      - name: Publish manifest to gh-pages (GitHub Pages)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd artifacts/pages
+          git init -q
+          git checkout -q -b gh-pages
+          git add manifest.json
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Update plugin manifest for ${GITHUB_REF_NAME}"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push -f origin gh-pages
+          echo "Manifest published: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/manifest.json"

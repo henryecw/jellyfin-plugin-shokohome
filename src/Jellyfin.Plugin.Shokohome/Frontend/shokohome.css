@@ -1,0 +1,1268 @@
+/*
+ * shokohome - anime-centric homepage styles.
+ * Scoped under .shokohome-root so nothing leaks into the rest of Jellyfin.
+ */
+
+.shokohome-root {
+  --sh-bg: #0a0c12;
+  --sh-surface: #141824;
+  --sh-surface-2: #1c2233;
+  --sh-surface-3: #262e44;
+  --sh-text: #f3f5fa;
+  --sh-muted: #98a2b8;
+  --sh-accent: #8f7bff;
+  --sh-accent-2: #ff6b9d;
+  --sh-good: #3ddc97;
+  --sh-warn: #f0b429;
+  --sh-bad: #ff6b6b;
+  --sh-radius: 14px;
+  --sh-radius-sm: 10px;
+
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  color: var(--sh-text);
+  padding: 6px clamp(14px, 3vw, 44px) 72px;
+  font-family: inherit;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.shokohome-root,
+.shokohome-root *,
+.shokohome-root *::before,
+.shokohome-root *::after {
+  box-sizing: border-box;
+}
+
+.shokohome-root [hidden] {
+  display: none !important;
+}
+
+.shokohome-root button {
+  font-family: inherit;
+}
+
+.shokohome-root :focus-visible {
+  outline: 2px solid var(--sh-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.shokohome-icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex: 0 0 auto;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.shokohome-muted {
+  color: var(--sh-muted);
+}
+
+/* ------------------------------------------------------------ hero */
+
+.shokohome-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  min-height: 300px;
+  height: clamp(300px, 42vw, 520px);
+  margin: 4px 0 10px;
+  background: #11141d;
+  isolation: isolate;
+}
+
+.shokohome-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.shokohome-hero-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.shokohome-hero-bg.no-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1c2238, #2c1d42 60%, #3a1e33);
+}
+
+.shokohome-hero-bg.no-image .shokohome-fallback {
+  font-size: 5rem;
+}
+
+.shokohome-hero-gradient {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(7, 9, 14, 0.94) 0%, rgba(7, 9, 14, 0.72) 38%, rgba(7, 9, 14, 0.12) 78%, rgba(7, 9, 14, 0.05) 100%),
+    linear-gradient(0deg, rgba(7, 9, 14, 0.85) 0%, rgba(7, 9, 14, 0) 45%);
+}
+
+.shokohome-hero-content {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: clamp(18px, 3vw, 44px);
+  max-width: min(720px, 92%);
+}
+
+.shokohome-hero-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sh-accent);
+  margin-bottom: 8px;
+}
+
+.shokohome-hero-title {
+  margin: 0 0 10px;
+  font-size: clamp(1.6rem, 3.6vw, 3.1rem);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.shokohome-hero-meta {
+  color: #d5dbea;
+  font-size: 0.92rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.shokohome-hero-overview {
+  margin: 0 0 18px;
+  color: #c8d0e2;
+  font-size: clamp(0.9rem, 1.1vw, 1rem);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
+}
+
+.shokohome-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.shokohome-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+
+.shokohome-hero-btn--primary {
+  background: var(--sh-accent);
+  color: #0b0a1a;
+}
+
+.shokohome-hero-btn--primary:hover {
+  background: #a698ff;
+  transform: translateY(-1px);
+}
+
+.shokohome-hero-btn--ghost {
+  background: rgba(12, 14, 22, 0.55);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.shokohome-hero-btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.shokohome-hero-dots {
+  position: absolute;
+  right: 20px;
+  bottom: 18px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+}
+
+.shokohome-hero-dot {
+  width: 22px;
+  height: 5px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.32);
+  cursor: pointer;
+  transition: background 0.2s ease, width 0.2s ease;
+}
+
+.shokohome-hero-dot.is-active {
+  background: #fff;
+  width: 34px;
+}
+
+.shokohome-hero--skeleton {
+  background: linear-gradient(100deg, #12151f 20%, #1d2233 40%, #12151f 60%);
+  background-size: 200% 100%;
+  animation: sh-shimmer 1.6s linear infinite;
+}
+
+/* ------------------------------------------------------------ sections */
+
+.shokohome-section {
+  margin-top: 30px;
+}
+
+.shokohome-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.shokohome-section-titles {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+.shokohome-section-title {
+  margin: 0;
+  font-size: clamp(1.12rem, 1.6vw, 1.4rem);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.shokohome-section-sub {
+  color: var(--sh-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.shokohome-section-more {
+  flex: 0 0 auto;
+}
+
+.shokohome-link {
+  background: none;
+  border: none;
+  padding: 4px 2px;
+  color: var(--sh-accent);
+  font-size: 0.88rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.shokohome-link:hover {
+  text-decoration: underline;
+  color: #b1a5ff;
+}
+
+/* ------------------------------------------------------------ rows & cards */
+
+.shokohome-row-wrap {
+  position: relative;
+}
+
+.shokohome-row {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: 4px;
+  padding: 6px 4px 12px;
+  margin: -4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.shokohome-row::-webkit-scrollbar {
+  display: none;
+}
+
+.shokohome-row-nav {
+  position: absolute;
+  top: 42%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 17, 26, 0.86);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, background 0.18s ease;
+}
+
+.shokohome-row-nav--prev {
+  left: -8px;
+}
+
+.shokohome-row-nav--next {
+  right: -8px;
+}
+
+.shokohome-row-wrap:hover .shokohome-row-nav,
+.shokohome-row-wrap:focus-within .shokohome-row-nav {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.shokohome-row-nav:hover {
+  background: rgba(34, 40, 62, 0.96);
+}
+
+.shokohome-card {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  border-radius: var(--sh-radius);
+  scroll-snap-align: start;
+  transition: transform 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shokohome-card--landscape {
+  width: clamp(248px, 24vw, 336px);
+}
+
+.shokohome-card--poster {
+  width: clamp(140px, 12.5vw, 176px);
+}
+
+.shokohome-card:hover {
+  transform: translateY(-3px);
+}
+
+.shokohome-card-media {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--sh-radius);
+  background: linear-gradient(135deg, #1a2033, #251c3b 55%, #35202f);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.shokohome-card--landscape .shokohome-card-media {
+  aspect-ratio: 16 / 9;
+}
+
+.shokohome-card--poster .shokohome-card-media {
+  aspect-ratio: 2 / 3;
+}
+
+.shokohome-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease, opacity 0.2s ease;
+}
+
+.shokohome-card:hover .shokohome-card-media img {
+  transform: scale(1.045);
+}
+
+.shokohome-img-failed {
+  display: none !important;
+}
+
+.shokohome-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.shokohome-card-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(6, 8, 12, 0.05) 45%, rgba(6, 8, 12, 0.78) 100%);
+}
+
+.shokohome-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  max-width: calc(100% - 16px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(8, 10, 16, 0.74);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+}
+
+.shokohome-badge--library {
+  top: auto;
+  bottom: 8px;
+  left: 8px;
+  background: rgba(143, 123, 255, 0.92);
+  color: #0b0a1a;
+}
+
+.shokohome-card--poster .shokohome-badge--library {
+  bottom: 8px;
+}
+
+.shokohome-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 50%;
+  background: rgba(9, 11, 18, 0.74);
+  color: #fff;
+  cursor: pointer;
+  padding: 0;
+  backdrop-filter: blur(6px);
+  transition: background 0.16s ease, transform 0.16s ease, opacity 0.16s ease;
+}
+
+.shokohome-play:hover {
+  background: var(--sh-accent);
+  color: #0b0a1a;
+  transform: scale(1.06);
+}
+
+.shokohome-card-play {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  opacity: 0;
+}
+
+.shokohome-card:hover .shokohome-card-play,
+.shokohome-card:focus-within .shokohome-card-play,
+.shokohome-card.is-resume .shokohome-card-play {
+  opacity: 1;
+}
+
+.shokohome-progress {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 7px;
+  z-index: 2;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+}
+
+.shokohome-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sh-accent);
+}
+
+.shokohome-card-body {
+  padding: 9px 2px 0;
+  min-width: 0;
+}
+
+.shokohome-card-title {
+  font-size: 0.94rem;
+  font-weight: 650;
+  line-height: 1.3;
+  color: #fff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.shokohome-card--poster .shokohome-card-title {
+  font-size: 0.9rem;
+}
+
+.shokohome-card-meta {
+  margin-top: 2px;
+  color: var(--sh-muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shokohome-card-note {
+  margin-top: 3px;
+  color: #c5bdf5;
+  font-size: 0.78rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.shokohome-air {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.shokohome-air-ep {
+  color: #fff;
+  background: var(--sh-surface-2);
+  padding: 1px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.shokohome-air-date {
+  color: var(--sh-muted);
+  white-space: nowrap;
+}
+
+.shokohome-air-countdown {
+  color: var(--sh-accent-2);
+  white-space: nowrap;
+}
+
+.shokohome-card-tags {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.shokohome-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #c3ccdf;
+  background: var(--sh-surface-2);
+  padding: 2px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.shokohome-tag--library {
+  background: rgba(143, 123, 255, 0.2);
+  color: #cfc7ff;
+}
+
+.shokohome-tag--countdown {
+  background: rgba(255, 107, 157, 0.16);
+  color: #ffb3cb;
+}
+
+.shokohome-card.is-external .shokohome-card-media {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(143, 123, 255, 0.16);
+}
+
+/* ------------------------------------------------------------ skeletons, notices, states */
+
+.shokohome-skeleton-row {
+  display: flex;
+  gap: 14px;
+  overflow: hidden;
+  padding: 6px 4px 12px;
+  margin: -4px;
+}
+
+.shokohome-skeleton-card {
+  flex: 0 0 auto;
+}
+
+.shokohome-skeleton-row.shokohome-row--landscape .shokohome-skeleton-card {
+  width: clamp(248px, 24vw, 336px);
+}
+
+.shokohome-skeleton-row.shokohome-row--poster .shokohome-skeleton-card {
+  width: clamp(140px, 12.5vw, 176px);
+}
+
+.shokohome-skeleton {
+  background: linear-gradient(100deg, #12151f 20%, #1e2334 40%, #12151f 60%);
+  background-size: 200% 100%;
+  animation: sh-shimmer 1.6s linear infinite;
+}
+
+.shokohome-skeleton-media {
+  border-radius: var(--sh-radius);
+  width: 100%;
+}
+
+.shokohome-skeleton-row.shokohome-row--landscape .shokohome-skeleton-media {
+  aspect-ratio: 16 / 9;
+}
+
+.shokohome-skeleton-row.shokohome-row--poster .shokohome-skeleton-media {
+  aspect-ratio: 2 / 3;
+}
+
+.shokohome-skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  margin-top: 10px;
+  width: 86%;
+}
+
+.shokohome-skeleton-line--short {
+  width: 52%;
+  margin-top: 6px;
+}
+
+@keyframes sh-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.shokohome-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--sh-surface);
+  border-left: 3px solid var(--sh-muted);
+}
+
+.shokohome-notice--error {
+  border-left-color: var(--sh-bad);
+}
+
+.shokohome-notice--unavailable {
+  border-left-color: var(--sh-warn);
+}
+
+.shokohome-notice-text {
+  margin: 0;
+  color: #cdd5e6;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  flex: 1 1 260px;
+}
+
+.shokohome-notice-actions {
+  margin-top: 8px;
+  width: 100%;
+}
+
+.shokohome-empty {
+  color: var(--sh-muted);
+  font-size: 0.9rem;
+  padding: 14px 2px;
+}
+
+.shokohome-empty--page {
+  padding: 48px 16px;
+  text-align: center;
+  background: var(--sh-surface);
+  border-radius: var(--sh-radius);
+}
+
+.shokohome-empty--small {
+  padding: 6px 2px 12px;
+}
+
+.shokohome-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--sh-surface-2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--sh-text);
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+
+.shokohome-btn:hover {
+  background: var(--sh-surface-3);
+}
+
+.shokohome-btn--quiet {
+  background: transparent;
+}
+
+.shokohome-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--sh-surface-2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--sh-text);
+  cursor: pointer;
+}
+
+.shokohome-icon-btn:hover {
+  background: var(--sh-surface-3);
+}
+
+/* ------------------------------------------------------------ views (seasons, schedule) */
+
+.shokohome-view {
+  padding-top: 8px;
+}
+
+.shokohome-view-head {
+  margin-bottom: 18px;
+}
+
+.shokohome-view-head-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.shokohome-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 999px;
+  background: var(--sh-surface-2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--sh-text);
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+  flex: 0 0 auto;
+  margin-top: 6px;
+}
+
+.shokohome-back:hover {
+  background: var(--sh-surface-3);
+}
+
+.shokohome-view-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.shokohome-view-sub {
+  margin: 4px 0 0;
+  color: var(--sh-muted);
+  font-size: 0.92rem;
+}
+
+.shokohome-view-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin-bottom: 14px;
+}
+
+.shokohome-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--sh-muted);
+}
+
+.shokohome-select {
+  appearance: none;
+  background-color: var(--sh-surface-2);
+  color: var(--sh-text);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 8px 34px 8px 12px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  min-width: 128px;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--sh-muted) 50%), linear-gradient(135deg, var(--sh-muted) 50%, transparent 50%);
+  background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.shokohome-season-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.shokohome-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--sh-surface);
+  color: var(--sh-text);
+  font-size: 0.84rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.shokohome-chip:hover {
+  background: var(--sh-surface-2);
+}
+
+.shokohome-chip.is-active {
+  background: var(--sh-accent);
+  border-color: transparent;
+  color: #0b0a1a;
+}
+
+.shokohome-chip-count {
+  font-size: 0.74rem;
+  opacity: 0.75;
+  font-weight: 600;
+}
+
+.shokohome-season-summary {
+  color: var(--sh-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.shokohome-season-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 18px 16px;
+  overflow: visible;
+  padding: 0;
+  margin: 0;
+  scroll-snap-type: none;
+}
+
+.shokohome-season-grid .shokohome-card {
+  width: 100%;
+}
+
+.shokohome-segmented {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--sh-surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.shokohome-segment {
+  border: none;
+  background: transparent;
+  color: var(--sh-muted);
+  font-size: 0.85rem;
+  font-weight: 650;
+  padding: 7px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.shokohome-segment:hover {
+  color: #fff;
+}
+
+.shokohome-segment.is-active {
+  background: var(--sh-accent);
+  color: #0b0a1a;
+}
+
+.shokohome-schedule-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shokohome-schedule-controls .shokohome-link {
+  margin-left: auto;
+}
+
+.shokohome-day {
+  margin-bottom: 22px;
+}
+
+.shokohome-day-title {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.01em;
+}
+
+.shokohome-day.is-today .shokohome-day-title {
+  color: var(--sh-accent);
+}
+
+.shokohome-schedule-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: var(--sh-surface);
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+
+.shokohome-schedule-row:hover {
+  background: var(--sh-surface-2);
+}
+
+.shokohome-schedule-time {
+  flex: 0 0 74px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #dfe4f1;
+  font-variant-numeric: tabular-nums;
+}
+
+.shokohome-schedule-thumb {
+  position: relative;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 72px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1c2238, #2c1d42);
+}
+
+.shokohome-schedule-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.shokohome-schedule-thumb .shokohome-fallback {
+  font-size: 0.9rem;
+}
+
+.shokohome-schedule-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.shokohome-schedule-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 0.94rem;
+  font-weight: 650;
+  color: #fff;
+}
+
+.shokohome-schedule-ep {
+  font-size: 0.78rem;
+  color: var(--sh-muted);
+  font-weight: 600;
+}
+
+.shokohome-schedule-sub {
+  margin-top: 2px;
+  color: var(--sh-muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shokohome-schedule-badges {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* ------------------------------------------------------------ modal */
+
+.shokohome-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8vh 16px 24px;
+  overflow-y: auto;
+}
+
+.shokohome-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 6, 10, 0.78);
+  backdrop-filter: blur(3px);
+}
+
+.shokohome-modal-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(720px, 100%);
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 22px;
+  padding: 22px;
+  border-radius: 18px;
+  background: #141824;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  color: var(--sh-text);
+}
+
+.shokohome-modal-art {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  background: linear-gradient(135deg, #1c2238, #2c1d42 60%, #3a1e33);
+}
+
+.shokohome-modal-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.shokohome-modal-art .shokohome-fallback {
+  font-size: 2.2rem;
+}
+
+.shokohome-modal-title {
+  margin: 0 30px 6px 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fff;
+}
+
+.shokohome-modal-meta {
+  color: var(--sh-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.shokohome-modal-overview {
+  margin: 12px 0;
+  color: #cfd6e6;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.shokohome-modal-hint {
+  margin: 14px 0 0;
+  color: var(--sh-muted);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.shokohome-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  cursor: pointer;
+}
+
+.shokohome-modal-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* ------------------------------------------------------------ responsive */
+
+@media (hover: none) {
+  .shokohome-card-play {
+    opacity: 1;
+  }
+
+  .shokohome-row-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 880px) {
+  .shokohome-hero {
+    height: 340px;
+    min-height: 280px;
+  }
+
+  .shokohome-hero-gradient {
+    background:
+      linear-gradient(0deg, rgba(7, 9, 14, 0.95) 0%, rgba(7, 9, 14, 0.6) 45%, rgba(7, 9, 14, 0.15) 100%);
+  }
+
+  .shokohome-hero-content {
+    max-width: 100%;
+    padding: 18px;
+  }
+
+  .shokohome-hero-overview {
+    -webkit-line-clamp: 2;
+    margin-bottom: 12px;
+  }
+
+  .shokohome-card--landscape {
+    width: min(72vw, 320px);
+  }
+
+  .shokohome-card--poster {
+    width: min(38vw, 160px);
+  }
+
+  .shokohome-skeleton-row.shokohome-row--landscape .shokohome-skeleton-card {
+    width: min(72vw, 320px);
+  }
+
+  .shokohome-skeleton-row.shokohome-row--poster .shokohome-skeleton-card {
+    width: min(38vw, 160px);
+  }
+
+  .shokohome-season-grid {
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    gap: 16px 12px;
+  }
+
+  .shokohome-modal-dialog {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .shokohome-modal-art {
+    max-width: 180px;
+  }
+}
+
+@media (max-width: 560px) {
+  .shokohome-root {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .shokohome-hero {
+    height: 330px;
+    border-radius: 14px;
+  }
+
+  .shokohome-hero-dots {
+    right: 14px;
+    bottom: 12px;
+  }
+
+  .shokohome-hero-btn {
+    padding: 9px 16px;
+    font-size: 0.88rem;
+  }
+
+  .shokohome-section {
+    margin-top: 24px;
+  }
+
+  .shokohome-schedule-row {
+    gap: 10px;
+    padding: 8px;
+  }
+
+  .shokohome-schedule-time {
+    flex-basis: 56px;
+    font-size: 0.8rem;
+  }
+
+  .shokohome-schedule-thumb {
+    flex-basis: 44px;
+    width: 44px;
+    height: 62px;
+  }
+
+  .shokohome-view-controls {
+    align-items: stretch;
+  }
+}
+
+@media (min-width: 1800px) {
+  .shokohome-root {
+    padding-left: clamp(24px, 4vw, 72px);
+    padding-right: clamp(24px, 4vw, 72px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shokohome-root *,
+  .shokohome-root *::before,
+  .shokohome-root *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

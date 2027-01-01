@@ -1,0 +1,12 @@
+{
+  "name": "shokohome-frontend-tests",
+  "private": true,
+  "type": "module",
+  "description": "jsdom-based behaviour tests for the injected shokohome frontend",
+  "scripts": {
+    "test": "node takeover.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "24.1.3"
+  }
+}

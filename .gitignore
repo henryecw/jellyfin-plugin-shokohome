@@ -1,0 +1,37 @@
+# Build output
+bin/
+obj/
+artifacts/
+*.nupkg
+*.snupkg
+
+# IDE
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# Test results
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
+
+# Local / secrets
+.env
+.env.*
+appsettings.Local.json
+*.pfx
+*.pem
+*.key
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node (frontend tooling is optional; source is plain JS)
+node_modules/

@@ -1,0 +1,1196 @@
+<div class="shokohome-admin" id="shokohome-admin">
+  <style>
+    .shokohome-admin {
+      --sa-bg: #0f1219;
+      --sa-card: #161b27;
+      --sa-card-2: #1d2334;
+      --sa-border: rgba(255, 255, 255, 0.08);
+      --sa-text: #eef1f8;
+      --sa-muted: #98a2b8;
+      --sa-accent: #8f7bff;
+      --sa-good: #3ddc97;
+      --sa-bad: #ff6b6b;
+      --sa-warn: #f0b429;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 18px 80px;
+      color: var(--sa-text);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.45;
+      color-scheme: dark;
+    }
+
+    .shokohome-admin * {
+      box-sizing: border-box;
+    }
+
+    .shokohome-admin h1 {
+      margin: 0 0 4px;
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .shokohome-admin h2 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+      font-weight: 750;
+      color: #fff;
+    }
+
+    .shokohome-admin h3 {
+      margin: 18px 0 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .shokohome-admin p {
+      margin: 0 0 10px;
+    }
+
+    .shok-muted {
+      color: var(--sa-muted);
+      font-size: 0.86rem;
+    }
+
+    .shok-hint {
+      color: var(--sa-muted);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      margin: 4px 0 12px;
+    }
+
+    .shok-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 14px;
+    }
+
+    .shok-card {
+      background: var(--sa-card);
+      border: 1px solid var(--sa-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .shok-message {
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      background: var(--sa-card-2);
+      border-left: 3px solid var(--sa-muted);
+    }
+
+    .shok-message.is-ok {
+      border-left-color: var(--sa-good);
+      color: #c9f7e3;
+    }
+
+    .shok-message.is-error {
+      border-left-color: var(--sa-bad);
+      color: #ffd1d1;
+    }
+
+    .shok-switch {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.93rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 5px 0;
+      color: var(--sa-text);
+    }
+
+    .shok-switch input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 1px 0 0;
+      accent-color: var(--sa-accent);
+      flex: 0 0 auto;
+      cursor: pointer;
+    }
+
+    .shok-grid2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px 18px;
+    }
+
+    .shok-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 650;
+      color: var(--sa-muted);
+      margin-bottom: 4px;
+    }
+
+    .shok-field input[type="text"],
+    .shok-field input[type="url"],
+    .shok-field input[type="password"],
+    .shok-field input[type="number"],
+    .shok-field select {
+      background: #0f1320;
+      color: var(--sa-text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      font-weight: 500;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .shok-field input:focus-visible,
+    .shok-field select:focus-visible,
+    .shok-btn:focus-visible,
+    .shok-iconbtn:focus-visible,
+    .shok-handle:focus-visible {
+      outline: 2px solid var(--sa-accent);
+      outline-offset: 2px;
+    }
+
+    .shok-checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 2px 16px;
+    }
+
+    .shok-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      margin: 10px 0 4px;
+    }
+
+    .shok-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--sa-card-2);
+      border: 1px solid var(--sa-border);
+      color: var(--sa-text);
+      font-size: 0.88rem;
+      font-weight: 650;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .shok-btn:hover {
+      background: #293149;
+    }
+
+    .shok-btn[disabled] {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .shok-btn--primary {
+      background: var(--sa-accent);
+      border-color: transparent;
+      color: #0b0a1a;
+    }
+
+    .shok-btn--primary:hover {
+      background: #a698ff;
+    }
+
+    .shok-btn--danger {
+      background: transparent;
+      color: #ffb4b4;
+      border-color: rgba(255, 107, 107, 0.4);
+    }
+
+    .shok-footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 12px;
+      padding: 12px 16px;
+      margin-top: 8px;
+      border-radius: 14px;
+      background: rgba(15, 18, 25, 0.96);
+      border: 1px solid var(--sa-border);
+      backdrop-filter: blur(6px);
+    }
+
+    .shok-row-between {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 14px;
+    }
+
+    .shok-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shok-section {
+      border: 1px solid var(--sa-border);
+      border-radius: 12px;
+      background: #121724;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .shok-section.is-dragging {
+      opacity: 0.45;
+    }
+
+    .shok-section.is-drop-target {
+      border-color: var(--sa-accent);
+    }
+
+    .shok-section.is-disabled {
+      opacity: 0.72;
+    }
+
+    .shok-section > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      flex-wrap: wrap;
+    }
+
+    .shok-section > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .shok-section > summary:focus-visible {
+      outline: 2px solid var(--sa-accent);
+      outline-offset: -2px;
+      border-radius: 12px;
+    }
+
+    .shok-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 30px;
+      border-radius: 6px;
+      color: var(--sa-muted);
+      cursor: grab;
+      user-select: none;
+      font-size: 1rem;
+      letter-spacing: -2px;
+      background: transparent;
+      border: none;
+      flex: 0 0 auto;
+    }
+
+    .shok-handle:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .shok-sec-order {
+      width: 22px;
+      text-align: right;
+      color: var(--sa-muted);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      flex: 0 0 auto;
+    }
+
+    .shok-sec-main {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+
+    .shok-sec-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .shok-sec-desc {
+      color: var(--sa-muted);
+      font-size: 0.8rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .shok-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .shok-pill--ok {
+      background: rgba(61, 220, 151, 0.14);
+      color: #8ff0c8;
+    }
+
+    .shok-pill--bad {
+      background: rgba(240, 180, 41, 0.14);
+      color: #f6cf7a;
+    }
+
+    .shok-sec-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+
+    .shok-iconbtn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--sa-border);
+      background: transparent;
+      color: var(--sa-text);
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 0;
+    }
+
+    .shok-iconbtn:hover {
+      background: var(--sa-card-2);
+    }
+
+    .shok-iconbtn[disabled] {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .shok-sec-body {
+      padding: 4px 16px 16px 58px;
+      border-top: 1px solid var(--sa-border);
+    }
+
+    .shok-sec-body .shok-grid2 {
+      margin-top: 12px;
+    }
+
+    .shok-unavail {
+      margin: 10px 0 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(240, 180, 41, 0.08);
+      color: #f6cf7a;
+      font-size: 0.82rem;
+    }
+
+    .shok-loading {
+      padding: 40px 10px;
+      text-align: center;
+      color: var(--sa-muted);
+    }
+
+    .shok-cache-line {
+      color: var(--sa-muted);
+      font-size: 0.84rem;
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 640px) {
+      .shokohome-admin {
+        padding: 12px 10px 70px;
+      }
+
+      .shok-card {
+        padding: 14px;
+      }
+
+      .shok-sec-body {
+        padding-left: 14px;
+      }
+
+      .shok-handle {
+        display: none;
+      }
+    }
+  </style>
+
+  <div class="shok-loading" id="shok-loading">Loading shokohome settings&hellip;</div>
+
+  <div id="shok-page" hidden>
+    <header class="shok-head">
+      <div>
+        <h1>Shokohome</h1>
+        <p class="shok-muted">Anime-centric homepage for every user on this server. Layout and section settings apply to all users.</p>
+      </div>
+      <span class="shok-muted" id="shok-version"></span>
+    </header>
+
+    <div class="shok-message" id="shok-message" role="status" hidden></div>
+
+    <section class="shok-card">
+      <h2>Homepage</h2>
+      <label class="shok-switch">
+        <input type="checkbox" id="homepageEnabled">
+        <span>Take control of the Jellyfin homepage</span>
+      </label>
+      <p class="shok-hint">When turned off, Jellyfin's stock homepage is shown and shokohome does not load any script. Useful as an instant kill switch.</p>
+      <div class="shok-grid2">
+        <label class="shok-switch">
+          <input type="checkbox" id="heroEnabled">
+          <span>Show the featured hero at the top</span>
+        </label>
+        <label class="shok-switch">
+          <input type="checkbox" id="heroRotate">
+          <span>Rotate featured anime (up to 3 per page load)</span>
+        </label>
+      </div>
+      <h3>Libraries</h3>
+      <p class="shok-hint">Library-based sections only read from the selected libraries (still limited to what each user may access). Leave all unchecked to include every library. Anime identification applies inside mixed libraries too.</p>
+      <div class="shok-checklist" id="shok-libraries"></div>
+    </section>
+
+    <section class="shok-card">
+      <div class="shok-row-between">
+        <h2>Homepage sections</h2>
+        <span class="shok-muted">Top to bottom = homepage order. Drag the handle or use the arrows.</span>
+      </div>
+      <p class="shok-hint">Expand a section to rename it, change its limit or display mode, and edit its options. Turned-off sections are kept but not shown.</p>
+      <div class="shok-sections" id="shok-sections"></div>
+    </section>
+
+    <section class="shok-card">
+      <h2>Shoko integration</h2>
+      <p class="shok-hint">Optional. Shoko Server 6 provides the airing schedule, seasonal charts and relations. Library sections keep working when Shoko is absent or down.</p>
+      <label class="shok-switch">
+        <input type="checkbox" id="shokoEnabled">
+        <span>Use Shoko for airing and seasonal data</span>
+      </label>
+      <div class="shok-grid2">
+        <label class="shok-field">
+          <span>Shoko server URL</span>
+          <input type="url" id="shokoBaseUrl" placeholder="http://shoko:8111" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="shok-field">
+          <span>API key</span>
+          <input type="password" id="shokoApiKey" placeholder="Leave blank to keep the stored key" autocomplete="new-password">
+        </label>
+        <label class="shok-field">
+          <span>Timeout (seconds)</span>
+          <input type="number" id="shokoTimeout" min="1" max="120" step="1">
+        </label>
+        <label class="shok-field">
+          <span>Airing window ahead (days)</span>
+          <input type="number" id="shokoHorizon" min="1" max="60" step="1">
+        </label>
+      </div>
+      <label class="shok-switch" id="shokoClearWrap" hidden>
+        <input type="checkbox" id="shokoClearKey">
+        <span>Remove the stored API key</span>
+      </label>
+      <div class="shok-inline">
+        <button type="button" class="shok-btn" id="shok-test">Test connection</button>
+        <span class="shok-muted" id="shok-test-result" role="status"></span>
+      </div>
+      <p class="shok-hint">Create a key in Shoko Web UI under Settings &rarr; API Keys. Without an airing-schedule provider plugin in Shoko, only date-only AniDB air dates are available and no countdowns are shown. The key is stored in the plugin configuration, never returned by the API, and never exposed to other users.</p>
+    </section>
+
+    <section class="shok-card">
+      <h2>Anime identification</h2>
+      <p class="shok-hint">Used everywhere "Anime only" or anime-specific sections filter a mixed library. Provider IDs written by Shokofin or AniDB metadata plugins are the most reliable signal.</p>
+      <div class="shok-grid2">
+        <label class="shok-switch">
+          <input type="checkbox" id="animeUseProviderIds">
+          <span>Provider IDs (AniDB, Shoko Series / Episode / Group)</span>
+        </label>
+        <label class="shok-switch">
+          <input type="checkbox" id="animeUseGenreTags">
+          <span>Genres or tags</span>
+        </label>
+      </div>
+      <label class="shok-field" style="margin-top:10px">
+        <span>Genre / tag names (comma separated)</span>
+        <input type="text" id="animeGenreTags" placeholder="Anime" autocomplete="off">
+      </label>
+      <div class="shok-grid2">
+        <label class="shok-switch">
+          <input type="checkbox" id="animeUsePathPatterns">
+          <span>Path contains one of these substrings</span>
+        </label>
+        <label class="shok-field">
+          <span>Path substrings (comma separated)</span>
+          <input type="text" id="animePathPatterns" placeholder="/Anime/" autocomplete="off">
+        </label>
+      </div>
+    </section>
+
+    <section class="shok-card">
+      <h2>Caching</h2>
+      <p class="shok-hint">Only shared Shoko and library-classification data is cached; watch progress is always read live for each user.</p>
+      <div class="shok-grid2">
+        <label class="shok-field">
+          <span>Seasonal charts &amp; season list (minutes)</span>
+          <input type="number" id="cacheSeasonal" min="5" max="10080" step="1">
+        </label>
+        <label class="shok-field">
+          <span>Airing schedule &amp; library index (minutes)</span>
+          <input type="number" id="cacheAiring" min="1" max="1440" step="1">
+        </label>
+        <label class="shok-field">
+          <span>Relations (minutes)</span>
+          <input type="number" id="cacheRelations" min="5" max="43200" step="1">
+        </label>
+        <label class="shok-field">
+          <span>Serve stale data for up to (minutes)</span>
+          <input type="number" id="cacheStale" min="0" max="43200" step="1">
+        </label>
+      </div>
+      <label class="shok-switch">
+        <input type="checkbox" id="cacheBackgroundRefresh">
+        <span>Refresh cached data in the background when stale</span>
+      </label>
+      <div class="shok-inline">
+        <button type="button" class="shok-btn" id="shok-refresh-cache">Clear cached data now</button>
+        <span class="shok-muted" id="shok-cache-result" role="status"></span>
+      </div>
+      <div class="shok-cache-line" id="shok-cache-stats"></div>
+    </section>
+
+    <footer class="shok-footer">
+      <button type="button" class="shok-btn shok-btn--primary" id="shok-save">Save changes</button>
+      <button type="button" class="shok-btn shok-btn--danger" id="shok-reset">Reset to defaults</button>
+      <button type="button" class="shok-btn" id="shok-open-home">Open homepage</button>
+      <span class="shok-muted" id="shok-saved" role="status"></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var root = document.getElementById('shokohome-admin');
+      if (!root || root.getAttribute('data-shok-init') === '1') {
+        return;
+      }
+      root.setAttribute('data-shok-init', '1');
+
+      function $(id) {
+        return root.querySelector('#' + id);
+      }
+
+      var api = window.ApiClient;
+      var state = {
+        config: null,
+        definitions: [],
+        libraries: [],
+        shoko: {},
+        cache: {},
+        draggingId: null
+      };
+
+      function request(method, path, body) {
+        return new Promise(function (resolve, reject) {
+          if (!api) {
+            reject(new Error('Jellyfin API client is not available. Reload the dashboard.'));
+            return;
+          }
+          var options = { type: method, url: api.getUrl(path), dataType: 'json' };
+          if (body !== undefined) {
+            options.data = JSON.stringify(body);
+            options.contentType = 'application/json';
+          }
+          try {
+            api.ajax(options).then(resolve, reject);
+          } catch (e) {
+            reject(e);
+          }
+        });
+      }
+
+      function describeError(err) {
+        if (!err) {
+          return 'Unknown error';
+        }
+        if (typeof err === 'string') {
+          return err;
+        }
+        return err.message || err.statusText || (err.status ? 'HTTP ' + err.status : 'Request failed');
+      }
+
+      function showMessage(text, kind) {
+        var box = $('shok-message');
+        box.textContent = text;
+        box.className = 'shok-message' + (kind === 'ok' ? ' is-ok' : kind === 'error' ? ' is-error' : '');
+        box.hidden = false;
+      }
+
+      function clearMessage() {
+        $('shok-message').hidden = true;
+      }
+
+      function splitList(value) {
+        return String(value || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      }
+
+      function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) {
+          node.className = className;
+        }
+        if (text != null) {
+          node.textContent = text;
+        }
+        return node;
+      }
+
+      function field(labelText, control, hint) {
+        var wrap = el('label', 'shok-field');
+        wrap.appendChild(el('span', null, labelText));
+        wrap.appendChild(control);
+        if (hint) {
+          var h = el('span', 'shok-hint', hint);
+          h.style.margin = '2px 0 0';
+          wrap.appendChild(h);
+        }
+        return wrap;
+      }
+
+      function checkbox(labelText, checked, onChange) {
+        var wrap = el('label', 'shok-switch');
+        var input = document.createElement('input');
+        input.type = 'checkbox';
+        input.checked = !!checked;
+        input.addEventListener('change', function () { onChange(input.checked); });
+        wrap.appendChild(input);
+        wrap.appendChild(el('span', null, labelText));
+        return wrap;
+      }
+
+      function numberInput(value, min, max, onChange) {
+        var input = document.createElement('input');
+        input.type = 'number';
+        input.min = String(min);
+        input.max = String(max);
+        input.step = '1';
+        input.value = value == null ? '' : String(value);
+        input.addEventListener('change', function () {
+          var n = parseInt(input.value, 10);
+          if (!isFinite(n)) {
+            n = min;
+          }
+          n = Math.max(min, Math.min(max, n));
+          input.value = String(n);
+          onChange(n);
+        });
+        return input;
+      }
+
+      function textInput(value, placeholder, onChange) {
+        var input = document.createElement('input');
+        input.type = 'text';
+        input.value = value == null ? '' : value;
+        if (placeholder) {
+          input.placeholder = placeholder;
+        }
+        input.autocomplete = 'off';
+        input.addEventListener('input', function () { onChange(input.value); });
+        return input;
+      }
+
+      function selectInput(value, choices, onChange) {
+        var select = document.createElement('select');
+        choices.forEach(function (c) {
+          var o = document.createElement('option');
+          o.value = c.Value;
+          o.textContent = c.Label;
+          if (String(value) === String(c.Value)) {
+            o.selected = true;
+          }
+          select.appendChild(o);
+        });
+        select.addEventListener('change', function () { onChange(select.value); });
+        return select;
+      }
+
+      function findDefinition(id) {
+        for (var i = 0; i < state.definitions.length; i++) {
+          if (state.definitions[i].Id === id) {
+            return state.definitions[i];
+          }
+        }
+        return null;
+      }
+
+      function optionValue(sec, key, fallback) {
+        var options = sec.Options || [];
+        for (var i = 0; i < options.length; i++) {
+          if (options[i].Key === key) {
+            return options[i].Value;
+          }
+        }
+        return fallback;
+      }
+
+      function setOptionValue(sec, key, value) {
+        sec.Options = sec.Options || [];
+        for (var i = 0; i < sec.Options.length; i++) {
+          if (sec.Options[i].Key === key) {
+            sec.Options[i].Value = String(value);
+            return;
+          }
+        }
+        sec.Options.push({ Key: key, Value: String(value) });
+      }
+
+      // ---------------------------------------------------------- renderers
+
+      function renderBasics() {
+        var c = state.config;
+        $('homepageEnabled').checked = !!c.HomepageEnabled;
+        $('heroEnabled').checked = !!c.HeroEnabled;
+        $('heroRotate').checked = !!c.HeroRotate;
+
+        var libSlot = $('shok-libraries');
+        libSlot.replaceChildren();
+        if (!state.libraries.length) {
+          libSlot.appendChild(el('span', 'shok-muted', 'No libraries were returned for this account.'));
+        }
+        state.libraries.forEach(function (lib) {
+          var checked = (c.IncludedLibraries || []).indexOf(lib.Id) !== -1;
+          var label = checkbox(lib.Name + (lib.CollectionType ? ' (' + lib.CollectionType + ')' : ''), checked, function (on) {
+            c.IncludedLibraries = c.IncludedLibraries || [];
+            var idx = -1;
+            for (var i = 0; i < c.IncludedLibraries.length; i++) {
+              if (String(c.IncludedLibraries[i]).toLowerCase() === String(lib.Id).toLowerCase()) {
+                idx = i;
+                break;
+              }
+            }
+            if (on && idx === -1) {
+              c.IncludedLibraries.push(lib.Id);
+            } else if (!on && idx !== -1) {
+              c.IncludedLibraries.splice(idx, 1);
+            }
+          });
+          libSlot.appendChild(label);
+        });
+
+        var s = c.Shoko || {};
+        $('shokoEnabled').checked = !!s.Enabled;
+        $('shokoBaseUrl').value = s.BaseUrl || '';
+        $('shokoApiKey').value = '';
+        $('shokoApiKey').placeholder = s.HasApiKey ? 'A key is stored - leave blank to keep it' : 'Paste the API key from Shoko';
+        $('shokoTimeout').value = s.TimeoutSeconds || 10;
+        $('shokoHorizon').value = s.AiringHorizonDays || 14;
+        $('shokoClearWrap').hidden = !s.HasApiKey;
+        $('shokoClearKey').checked = !!s.ClearApiKey;
+
+        var a = c.Anime || {};
+        $('animeUseProviderIds').checked = !!a.UseProviderIds;
+        $('animeUseGenreTags').checked = !!a.UseGenreTags;
+        $('animeGenreTags').value = (a.GenreTags || []).join(', ');
+        $('animeUsePathPatterns').checked = !!a.UsePathPatterns;
+        $('animePathPatterns').value = (a.PathPatterns || []).join(', ');
+
+        var k = c.Cache || {};
+        $('cacheSeasonal').value = k.SeasonalTtlMinutes || 360;
+        $('cacheAiring').value = k.AiringTtlMinutes || 15;
+        $('cacheRelations').value = k.RelationsTtlMinutes || 720;
+        $('cacheStale').value = k.StaleMinutes == null ? 720 : k.StaleMinutes;
+        $('cacheBackgroundRefresh').checked = !!k.BackgroundRefresh;
+
+        renderStatus();
+        renderCacheStats();
+      }
+
+      function renderStatus() {
+        var st = state.shoko || {};
+        var text;
+        if (!st.Configured) {
+          text = 'Shoko: not configured';
+        } else if (st.Available) {
+          text = 'Shoko: connected';
+        } else {
+          text = 'Shoko: configured, not reachable' + (st.LastError ? ' - ' + st.LastError : '');
+        }
+        $('shok-version').textContent = text;
+      }
+
+      function renderCacheStats() {
+        var cache = state.cache || {};
+        $('shok-cache-stats').textContent = (cache.Entries || 0) + ' cached entries \u00b7 ' + (cache.Hits || 0) + ' hits \u00b7 ' + (cache.StaleHits || 0) + ' stale hits \u00b7 ' + (cache.Misses || 0) + ' misses \u00b7 ' + (cache.Failures || 0) + ' failed loads';
+      }
+
+      function clearDropTargets() {
+        var nodes = $('shok-sections').querySelectorAll('.is-drop-target');
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].classList.remove('is-drop-target');
+        }
+      }
+
+      function move(from, to) {
+        var arr = state.config.Sections;
+        if (to < 0 || to >= arr.length) {
+          return;
+        }
+        var item = arr.splice(from, 1)[0];
+        arr.splice(to, 0, item);
+        renderSections();
+        focusMoveButton(item.Id, to);
+      }
+
+      function reorder(draggedId, targetId) {
+        var arr = state.config.Sections;
+        var from = -1;
+        var to = -1;
+        for (var i = 0; i < arr.length; i++) {
+          if (arr[i].Id === draggedId) { from = i; }
+          if (arr[i].Id === targetId) { to = i; }
+        }
+        if (from === -1 || to === -1 || from === to) {
+          return;
+        }
+        var item = arr.splice(from, 1)[0];
+        arr.splice(to, 0, item);
+        state.draggingId = null;
+        renderSections();
+        focusMoveButton(draggedId, to);
+      }
+
+      function focusMoveButton(sectionId, index) {
+        var details = $('shok-sections').querySelector('details[data-id="' + sectionId + '"]');
+        if (!details) {
+          return;
+        }
+        var buttons = details.querySelectorAll('.shok-sec-actions .shok-iconbtn');
+        if (buttons.length === 2) {
+          var btn = index === 0 ? buttons[1] : buttons[0];
+          if (!btn.disabled) {
+            btn.focus();
+          }
+        }
+      }
+
+      function renderSections() {
+        var slot = $('shok-sections');
+        var open = {};
+        var oldDetails = slot.querySelectorAll('details.shok-section[open]');
+        for (var i = 0; i < oldDetails.length; i++) {
+          open[oldDetails[i].getAttribute('data-id')] = true;
+        }
+        slot.replaceChildren();
+
+        state.config.Sections.forEach(function (sec, index) {
+          var def = findDefinition(sec.Id) || {
+            Id: sec.Id, DefaultTitle: sec.Id, Description: '', DefaultDisplayMode: 'landscape', DefaultLimit: 12,
+            Options: [], Available: true, UnavailableReason: null
+          };
+          var label = sec.Title || def.DefaultTitle;
+          var details = el('details', 'shok-section' + (sec.Enabled ? '' : ' is-disabled'));
+          details.setAttribute('data-id', sec.Id);
+          if (open[sec.Id]) {
+            details.open = true;
+          }
+
+          var summary = document.createElement('summary');
+
+          var handle = el('button', 'shok-handle', '\u22ee\u22ee');
+          handle.type = 'button';
+          handle.title = 'Drag to reorder';
+          handle.setAttribute('aria-label', 'Drag to reorder ' + label);
+          handle.setAttribute('draggable', 'true');
+          handle.addEventListener('dragstart', function (e) {
+            state.draggingId = sec.Id;
+            details.classList.add('is-dragging');
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = 'move';
+              try { e.dataTransfer.setData('text/plain', sec.Id); } catch (err) { /* ignore */ }
+            }
+          });
+          handle.addEventListener('dragend', function () {
+            state.draggingId = null;
+            details.classList.remove('is-dragging');
+            clearDropTargets();
+          });
+          summary.appendChild(handle);
+          summary.appendChild(el('span', 'shok-sec-order', String(index + 1) + '.'));
+
+          var main = el('div', 'shok-sec-main');
+          main.appendChild(el('div', 'shok-sec-title', label));
+          main.appendChild(el('div', 'shok-sec-desc', def.Description));
+          summary.appendChild(main);
+
+          var pill = el('span', 'shok-pill ' + (def.Available ? 'shok-pill--ok' : 'shok-pill--bad'), def.Available ? 'Ready' : 'Needs Shoko');
+          pill.title = def.Available ? 'This section can load data now.' : (def.UnavailableReason || 'Shoko is not configured.');
+          summary.appendChild(pill);
+
+          var actions = el('div', 'shok-sec-actions');
+          var up = el('button', 'shok-iconbtn', '\u2191');
+          up.type = 'button';
+          up.setAttribute('aria-label', 'Move ' + label + ' up');
+          up.disabled = index === 0;
+          up.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); move(index, index - 1); });
+          var down = el('button', 'shok-iconbtn', '\u2193');
+          down.type = 'button';
+          down.setAttribute('aria-label', 'Move ' + label + ' down');
+          down.disabled = index === state.config.Sections.length - 1;
+          down.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); move(index, index + 1); });
+          actions.appendChild(up);
+          actions.appendChild(down);
+
+          var toggle = document.createElement('input');
+          toggle.type = 'checkbox';
+          toggle.checked = !!sec.Enabled;
+          toggle.title = 'Show this section on the homepage';
+          toggle.setAttribute('aria-label', 'Show ' + label);
+          toggle.style.width = '18px';
+          toggle.style.height = '18px';
+          toggle.style.accentColor = '#8f7bff';
+          toggle.addEventListener('click', function (e) { e.stopPropagation(); });
+          toggle.addEventListener('change', function () {
+            sec.Enabled = toggle.checked;
+            details.classList.toggle('is-disabled', !sec.Enabled);
+          });
+          actions.appendChild(toggle);
+          summary.appendChild(actions);
+          details.appendChild(summary);
+
+          var body = el('div', 'shok-sec-body');
+          if (!def.Available && def.UnavailableReason) {
+            body.appendChild(el('div', 'shok-unavail', def.UnavailableReason));
+          }
+
+          body.appendChild(field('Section title', textInput(sec.Title || '', def.DefaultTitle, function (v) { sec.Title = v; }), 'Leave empty to use the default title "' + def.DefaultTitle + '".'));
+          var grid = el('div', 'shok-grid2');
+          grid.appendChild(field('Items limit', numberInput(sec.Limit || def.DefaultLimit, 1, 50, function (v) { sec.Limit = v; })));
+          grid.appendChild(field('Display mode', selectInput(sec.DisplayMode || def.DefaultDisplayMode, [
+            { Value: 'landscape', Label: 'Landscape cards' },
+            { Value: 'poster', Label: 'Poster cards' }
+          ], function (v) { sec.DisplayMode = v; })));
+          body.appendChild(grid);
+
+          if (def.Options && def.Options.length) {
+            var optionsGrid = el('div', 'shok-grid2');
+            def.Options.forEach(function (opt) {
+              var current = optionValue(sec, opt.Key, opt.DefaultValue);
+              var type = String(opt.Type || '').toLowerCase();
+              if (type === 'flag' || type === 'bool') {
+                var wrap = checkbox(opt.Label, String(current) === 'true', function (on) { setOptionValue(sec, opt.Key, on ? 'true' : 'false'); });
+                if (opt.Description) {
+                  wrap.title = opt.Description;
+                }
+                optionsGrid.appendChild(wrap);
+              } else if (type === 'number') {
+                optionsGrid.appendChild(field(opt.Label, numberInput(parseInt(current, 10) || 0, opt.Min == null ? 0 : opt.Min, opt.Max == null ? 1000 : opt.Max, function (v) { setOptionValue(sec, opt.Key, v); }), opt.Description));
+              } else if (type === 'select') {
+                var choices = (opt.Choices || []).map(function (ch) { return { Value: ch.Value, Label: ch.Label }; });
+                optionsGrid.appendChild(field(opt.Label, selectInput(current, choices, function (v) { setOptionValue(sec, opt.Key, v); }), opt.Description));
+              } else {
+                optionsGrid.appendChild(field(opt.Label, textInput(current, '', function (v) { setOptionValue(sec, opt.Key, v); }), opt.Description));
+              }
+            });
+            body.appendChild(optionsGrid);
+          }
+
+          details.appendChild(body);
+
+          details.addEventListener('dragover', function (e) {
+            if (!state.draggingId || state.draggingId === sec.Id) {
+              return;
+            }
+            e.preventDefault();
+            if (e.dataTransfer) {
+              e.dataTransfer.dropEffect = 'move';
+            }
+            details.classList.add('is-drop-target');
+          });
+          details.addEventListener('dragleave', function () {
+            details.classList.remove('is-drop-target');
+          });
+          details.addEventListener('drop', function (e) {
+            e.preventDefault();
+            details.classList.remove('is-drop-target');
+            if (state.draggingId && state.draggingId !== sec.Id) {
+              reorder(state.draggingId, sec.Id);
+            }
+          });
+
+          slot.appendChild(details);
+        });
+      }
+
+      // ---------------------------------------------------------- load / save
+
+      function applyState(payload) {
+        state.config = payload.Config;
+        state.definitions = payload.Definitions || [];
+        state.libraries = payload.Libraries || [];
+        state.shoko = payload.Shoko || {};
+        state.cache = payload.Cache || {};
+        $('shok-loading').hidden = true;
+        $('shok-page').hidden = false;
+        renderBasics();
+        renderSections();
+      }
+
+      function load() {
+        return request('GET', 'Shokohome/Admin/Config').then(applyState);
+      }
+
+      function setBusy(busy) {
+        ['shok-save', 'shok-reset', 'shok-test', 'shok-refresh-cache'].forEach(function (id) {
+          $(id).disabled = busy;
+        });
+      }
+
+      function syncConfigFromForm() {
+        var c = state.config;
+        c.HomepageEnabled = $('homepageEnabled').checked;
+        c.HeroEnabled = $('heroEnabled').checked;
+        c.HeroRotate = $('heroRotate').checked;
+
+        var s = c.Shoko || {};
+        s.Enabled = $('shokoEnabled').checked;
+        s.BaseUrl = $('shokoBaseUrl').value.trim();
+        var key = $('shokoApiKey').value.trim();
+        if (key) {
+          s.ApiKey = key;
+        }
+        s.ClearApiKey = $('shokoClearKey').checked;
+        s.TimeoutSeconds = parseInt($('shokoTimeout').value, 10) || 10;
+        s.AiringHorizonDays = parseInt($('shokoHorizon').value, 10) || 14;
+        c.Shoko = s;
+
+        var a = c.Anime || {};
+        a.UseProviderIds = $('animeUseProviderIds').checked;
+        a.UseGenreTags = $('animeUseGenreTags').checked;
+        a.GenreTags = splitList($('animeGenreTags').value);
+        a.UsePathPatterns = $('animeUsePathPatterns').checked;
+        a.PathPatterns = splitList($('animePathPatterns').value);
+        c.Anime = a;
+
+        var k = c.Cache || {};
+        k.SeasonalTtlMinutes = parseInt($('cacheSeasonal').value, 10) || 360;
+        k.AiringTtlMinutes = parseInt($('cacheAiring').value, 10) || 15;
+        k.RelationsTtlMinutes = parseInt($('cacheRelations').value, 10) || 720;
+        k.StaleMinutes = parseInt($('cacheStale').value, 10);
+        if (!isFinite(k.StaleMinutes)) {
+          k.StaleMinutes = 720;
+        }
+        k.BackgroundRefresh = $('cacheBackgroundRefresh').checked;
+        c.Cache = k;
+      }
+
+      function save() {
+        clearMessage();
+        setBusy(true);
+        $('shok-saved').textContent = 'Saving...';
+        syncConfigFromForm();
+        request('PUT', 'Shokohome/Admin/Config', state.config).then(function () {
+          return load().then(function () {
+            setBusy(false);
+            $('shok-saved').textContent = '';
+            showMessage('Settings saved. The homepage now uses this layout for all users.', 'ok');
+          });
+        }).catch(function (err) {
+          setBusy(false);
+          $('shok-saved').textContent = '';
+          showMessage('Could not save the settings: ' + describeError(err), 'error');
+        });
+      }
+
+      function reset() {
+        if (!window.confirm('Reset all shokohome homepage settings to their defaults? This cannot be undone.')) {
+          return;
+        }
+        clearMessage();
+        setBusy(true);
+        request('POST', 'Shokohome/Admin/Config/Reset').then(function () {
+          return load().then(function () {
+            setBusy(false);
+            showMessage('All settings were reset to their defaults.', 'ok');
+          });
+        }).catch(function (err) {
+          setBusy(false);
+          showMessage('Could not reset the settings: ' + describeError(err), 'error');
+        });
+      }
+
+      function testShoko() {
+        var result = $('shok-test-result');
+        result.textContent = 'Testing...';
+        result.style.color = '';
+        request('POST', 'Shokohome/Admin/Shoko/Test', {
+          baseUrl: $('shokoBaseUrl').value.trim(),
+          apiKey: $('shokoApiKey').value.trim() || null
+        }).then(function (res) {
+          result.textContent = res.Message;
+          result.style.color = res.Ok ? '#8ff0c8' : '#ffb4b4';
+        }).catch(function (err) {
+          result.textContent = 'Connection test failed: ' + describeError(err);
+          result.style.color = '#ffb4b4';
+        });
+      }
+
+      function refreshCache() {
+        var result = $('shok-cache-result');
+        result.textContent = 'Clearing...';
+        request('POST', 'Shokohome/Admin/Cache/Refresh').then(function (cache) {
+          state.cache = cache || {};
+          renderCacheStats();
+          result.textContent = 'Cached data cleared.';
+        }).catch(function (err) {
+          result.textContent = 'Could not clear the cache: ' + describeError(err);
+        });
+      }
+
+      // ---------------------------------------------------------- wiring
+
+      $('shok-save').addEventListener('click', save);
+      $('shok-reset').addEventListener('click', reset);
+      $('shok-test').addEventListener('click', testShoko);
+      $('shok-refresh-cache').addEventListener('click', refreshCache);
+      $('shok-open-home').addEventListener('click', function () {
+        if (api && typeof api.getUrl === 'function') {
+          window.location.href = api.getUrl('web/index.html') + '#/home';
+        }
+      });
+
+      load().catch(function (err) {
+        var loading = $('shok-loading');
+        loading.replaceChildren();
+        loading.appendChild(el('div', null, 'Could not load shokohome settings: ' + describeError(err)));
+        var retry = el('button', 'shok-btn', 'Retry');
+        retry.type = 'button';
+        retry.style.marginTop = '12px';
+        retry.addEventListener('click', function () { window.location.reload(); });
+        loading.appendChild(retry);
+      });
+    })();
+  </script>
+</div>

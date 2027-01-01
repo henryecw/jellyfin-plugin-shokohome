@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Jellyfin.Plugin.Shokohome</RootNamespace>
+    <AssemblyName>Jellyfin.Plugin.Shokohome</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <JellyfinVersion Condition="'$(JellyfinVersion)' == ''">12.0.0</JellyfinVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Jellyfin.Controller" Version="$(JellyfinVersion)">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="Jellyfin.Model" Version="$(JellyfinVersion)">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Jellyfin.Plugin.Shokohome.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Frontend\shokohome.js" />
+    <None Remove="Frontend\shokohome.css" />
+    <None Remove="Configuration\config.html" />
+    <EmbeddedResource Include="Frontend\shokohome.js" LogicalName="Jellyfin.Plugin.Shokohome.Frontend.shokohome.js" />
+    <EmbeddedResource Include="Frontend\shokohome.css" LogicalName="Jellyfin.Plugin.Shokohome.Frontend.shokohome.css" />
+    <EmbeddedResource Include="Configuration\config.html" LogicalName="Jellyfin.Plugin.Shokohome.Configuration.config.html" />
+  </ItemGroup>
+
+</Project>

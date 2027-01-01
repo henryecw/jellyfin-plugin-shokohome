@@ -1,0 +1,18 @@
+---
+name: "Shokohome"
+guid: "4f7fb522-f82a-442e-a827-842e676244dc"
+version: "0.1.0.0"
+targetAbi: "12.0.0.0"
+framework: "net10.0"
+overview: "Anime-centric homepage for Jellyfin"
+description: >
+  Takes control of the Jellyfin homepage with a server-wide, administrator-defined anime
+  dashboard: Continue Watching, Currently Airing, Next Episodes, Returning Series, Recently
+  Added, Next Up and library discovery. Integrates with Shoko Server 6 for airing schedules
+  and seasonal charts when configured, and keeps working without it.
+category: "General"
+owner: "henryecw"
+artifacts: ["Jellyfin.Plugin.Shokohome.dll"]
+changelog: >
+  Initial release: homepage takeover, eight built-in homepage sections, Seasonal Anime and
+  Anime Schedule views, administrator configuration page, optional Shoko Server 6 integration.

@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build, test and validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build (Release, warnings are errors, analyzers enabled)
+        run: dotnet build --no-restore -c Release
+
+      - name: Unit tests
+        run: dotnet test --no-build -c Release --logger "trx;LogFileName=test-results.trx" --results-directory TestResults
+
+      - name: Formatting check
+        run: dotnet format --verify-no-changes --no-restore
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4.1.0
+        with:
+          node-version: '22'
+
+      - name: Frontend behaviour tests (jsdom)
+        working-directory: tests/frontend
+        run: |
+          npm ci
+          npm test
+
+      - name: Check for committed secrets
+        run: bash scripts/check-secrets.sh
+
+      - name: Release dry run (package, manifest, validation)
+        run: |
+          set -euo pipefail
+          VERSION="$(python3 -c "import sys; sys.path.insert(0, 'scripts'); import release; print(release.parse_build_yaml()['version'])")"
+          echo "Packaging version ${VERSION}"
+          dotnet publish src/Jellyfin.Plugin.Shokohome -c Release -o artifacts/publish --no-restore -p:Version="${VERSION}"
+          python3 scripts/release.py meta > artifacts/build-meta.json
+          python3 scripts/release.py package --publish-dir artifacts/publish --dist artifacts/dist --version "${VERSION}"
+          python3 scripts/release.py notes --version "${VERSION}" --changelog CHANGELOG.md --out artifacts/dist/release-notes.md
+          python3 scripts/release.py manifest --version "${VERSION}" --tag "v0.1.0" --repo "${GITHUB_REPOSITORY}" \
+            --dist artifacts/dist --notes artifacts/dist/release-notes.md --existing artifacts/dist/does-not-exist.json \
+            --out artifacts/dist/manifest.json
+          python3 scripts/release.py validate --manifest artifacts/dist/manifest.json
+
+      - name: Upload test results and dry-run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4.4.3
+        with:
+          name: ci-artifacts
+          path: |
+            TestResults
+            artifacts/dist
+            artifacts/build-meta.json
+          if-no-files-found: ignore
